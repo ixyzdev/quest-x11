@@ -86,12 +86,12 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
         desktops += createDesktop(R.id.desktop_panel)
-        for (tag in MainActivity.getDisplayTags(application as LorieApp)) {
+        for (tag in (application as LorieApp).displayTags) {
             val panelId = View.generateViewId()
             registerPanel(
                 IntentPanelRegistration(
                     panelId,
-                    { Intent(this, MainActivity.MainActivityTagged::class.java).setData(Uri.parse(tag)) },
+                    { Intent().setClassName(this, "com.termux.x11.MainActivity\$MainActivityTagged").setData(Uri.parse(tag)) },
                     { desktopPanelSettings() },
                 ),
             )

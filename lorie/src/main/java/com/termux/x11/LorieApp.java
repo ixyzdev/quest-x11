@@ -31,6 +31,8 @@ import com.termux.x11.input.TouchInputHandler;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 public class LorieApp extends Application {
     public static final int NOTIFICATION_ID = 7892;
@@ -41,6 +43,18 @@ public class LorieApp extends Application {
     public final Map<String, IBinder> pendingConnections = new HashMap<>();
 
     private Notification baseNotification;
+
+    /** Tags of every "-tag" X server this process knows about, with or without a window open. */
+    public Set<String> getDisplayTags() {
+        Set<String> tags = new TreeSet<>();
+        for (MainActivity activity : MainActivity.getInstances())
+            if (!activity.getTag().isEmpty())
+                tags.add(activity.getTag());
+        for (String pendingTag : pendingConnections.keySet())
+            if (!pendingTag.isEmpty())
+                tags.add(pendingTag);
+        return tags;
+    }
 
     private final SharedPreferences.OnSharedPreferenceChangeListener preferencesChangedListener = (__, key) -> {
         for (MainActivity activity : MainActivity.getInstances())
