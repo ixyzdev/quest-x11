@@ -39,6 +39,17 @@ am broadcast -a com.termux.x11.ACTION_STOP -p dev.ixyz.questx11
 export CLASSPATH=$(/system/bin/pm path dev.ixyz.questx11 | cut -d: -f2)
 ```
 
+## Several desktops
+
+Each X display started with `-tag <tag>` opens in its own panel, next to the panel that has the focus instead of in its place:
+
+```sh
+termux-x11 :2 -tag second -xstartup "dbus-launch --exit-with-session xfce4-session" &
+am start --user 0 -n dev.ixyz.questx11/com.termux.x11.MainActivity -d second
+```
+
+Closing a panel, or sending `am broadcast -a com.termux.x11.ACTION_STOP -p dev.ixyz.questx11 --es document_tag second`, closes only the window: the X server keeps running, and the window's Displays button or the same `am start` opens it again. The immersive desktop shows one panel for each display, side by side.
+
 ## Changes from Termux:X11
 
 quest-x11 follows Termux:X11's `master`, merged in every week through a pull request. These are its own changes, as GPL-3.0 section 5a asks of a modified version:
@@ -49,6 +60,7 @@ quest-x11 follows Termux:X11's `master`, merged in every week through a pull req
 | 2026-11-21 | Added this README, an issue template and a security policy for this repository, and turned off the automation inherited from Termux ([#2](https://github.com/ixyzdev/quest-x11/issues/2)). |
 | 2026-11-21 | Moved the app to its own package and name, with its own companion package ([#3](https://github.com/ixyzdev/quest-x11/issues/3)). |
 | 2026-11-21 | Added the weekly sync with Termux:X11 ([#4](https://github.com/ixyzdev/quest-x11/issues/4)) and releases with the APK attached ([#5](https://github.com/ixyzdev/quest-x11/issues/5)). |
+| 2026-11-29 | Opened every `-tag` display in its own panel next to the focused one, reopened closed ones and showed all of them in the immersive desktop ([#30](https://github.com/ixyzdev/quest-x11/issues/30)). |
 
 ## Releases
 
