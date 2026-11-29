@@ -432,6 +432,9 @@ public class MainActivity extends AppCompatActivity {
         if (mInputHandler != null)
             mInputHandler.onDestroy();
         instances.values().removeIf(ref -> ref.get() == this);
+        // A tagged window cannot knock on its X server's port, so keep the connection for the next window.
+        if (service != null && service.asBinder().isBinderAlive())
+            app.pendingConnections.put(tag, service.asBinder());
         super.onDestroy();
     }
 
