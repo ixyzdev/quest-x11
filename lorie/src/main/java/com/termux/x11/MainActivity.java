@@ -201,16 +201,20 @@ public class MainActivity extends AppCompatActivity {
         return result;
     }
 
-    private void showDisplaysDialog() {
-        Set<String> tagSet = new TreeSet<>();
-        for (Map.Entry<String, WeakReference<MainActivity>> e : instances.entrySet()) {
-            MainActivity a = e.getValue().get();
-            if (a != null && a != this && !e.getKey().isEmpty())
-                tagSet.add(e.getKey());
-        }
+    /** Tags of every "-tag" X server this process knows about, with or without a window open. */
+    public static Set<String> getDisplayTags(LorieApp app) {
+        Set<String> tags = new TreeSet<>();
+        for (MainActivity a : getInstances())
+            if (!a.tag.isEmpty())
+                tags.add(a.tag);
         for (String pendingTag : app.pendingConnections.keySet())
             if (!pendingTag.isEmpty())
-                tagSet.add(pendingTag);
+                tags.add(pendingTag);
+        return tags;
+    }
+
+    private void showDisplaysDialog() {
+        Set<String> tagSet = getDisplayTags(app);
         tagSet.remove(tag);
         if (tagSet.isEmpty()) {
             Toast.makeText(this, R.string.displays_dialog_empty, Toast.LENGTH_SHORT).show();
