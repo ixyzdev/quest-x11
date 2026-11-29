@@ -153,9 +153,7 @@ public class MainActivity extends AppCompatActivity {
     private String relaunchAsTaggedIfNeeded(Intent intent, boolean finishSelf) {
         // Tag comes from the launch Intent's data: either the host of a "termux-x11-window://<tag>"
         // URI, or a bare schemeless value ("-d <tag>") used as the tag directly.
-        Uri docData = intent.getData();
-        String tag = docData != null && docData.getHost() != null ? docData.getHost()
-                : docData != null && docData.getScheme() == null ? docData.toString() : "";
+        String tag = tagOf(intent);
 
         if (tag.isEmpty() || this instanceof MainActivityTagged)
             return tag;
@@ -164,6 +162,12 @@ public class MainActivity extends AppCompatActivity {
             finish();
         startTaggedActivity(new Intent(intent));
         return null;
+    }
+
+    private static String tagOf(Intent intent) {
+        Uri docData = intent.getData();
+        return docData != null && docData.getHost() != null ? docData.getHost()
+                : docData != null && docData.getScheme() == null ? docData.toString() : "";
     }
 
     public String getTag() {
@@ -224,6 +228,9 @@ public class MainActivity extends AppCompatActivity {
     private void startTaggedActivity(Intent intent) {
         intent.setClass(this, MainActivityTagged.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        // Horizon OS replaces the focused panel with a new one unless it is launched adjacent.
+        if (getInstance(tagOf(intent)) == null)
+            intent.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
         startActivity(intent, freeformActivityOptions());
     }
 
