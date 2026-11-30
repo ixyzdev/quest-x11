@@ -4,11 +4,13 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.Switch
 import com.meta.spatial.core.Color4
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
+import com.meta.spatial.core.Quaternion
 import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.isdk.IsdkPanelResize
@@ -18,6 +20,7 @@ import com.meta.spatial.toolkit.ActivityPanelRegistration
 import com.meta.spatial.toolkit.AppSystemActivity
 import com.meta.spatial.toolkit.DpDisplayOptions
 import com.meta.spatial.toolkit.Grabbable
+import com.meta.spatial.toolkit.IntentPanelRegistration
 import com.meta.spatial.toolkit.LayoutXMLPanelRegistration
 import com.meta.spatial.toolkit.Material
 import com.meta.spatial.toolkit.Mesh
@@ -29,10 +32,11 @@ import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.Visible
 import com.meta.spatial.vr.VRFeature
+import com.termux.x11.LorieApp
 import com.termux.x11.MainActivity
 
 class ImmersiveActivity : AppSystemActivity() {
-    private var desktop: Entity? = null
+    private val desktops = mutableListOf<Entity>()
     private var menu: Entity? = null
     private var skybox: Entity? = null
     private var menuVisible = false
@@ -48,12 +52,7 @@ class ImmersiveActivity : AppSystemActivity() {
         ActivityPanelRegistration(
             R.id.desktop_panel,
             classIdCreator = { MainActivity::class.java },
-            settingsCreator = {
-                UIPanelSettings(
-                    shape = QuadShapeOptions(width = 1.6f, height = 0.96f),
-                    display = DpDisplayOptions(width = 1280f, height = 768f),
-                )
-            },
+            settingsCreator = { desktopPanelSettings() },
         ),
         LayoutXMLPanelRegistration(
             R.id.menu_panel,
@@ -86,14 +85,18 @@ class ImmersiveActivity : AppSystemActivity() {
                 Transform(Pose()),
             ),
         )
-        desktop = Entity.create(
-            listOf(
-                Panel(R.id.desktop_panel),
-                Transform(Pose(Vector3(0f, 1.3f, 1.5f))),
-                Grabbable(),
-                IsdkPanelResize(resizeMode = ResizeMode.Relayout),
-            ),
-        )
+        desktops += createDesktop(R.id.desktop_panel)
+        for (tag in (application as LorieApp).displayTags) {
+            val panelId = View.generateViewId()
+            registerPanel(
+                IntentPanelRegistration(
+                    panelId,
+                    { Intent().setClassName(this, "com.termux.x11.MainActivity\$MainActivityTagged").setData(Uri.parse(tag)) },
+                    { desktopPanelSettings() },
+                ),
+            )
+            desktops += createDesktop(panelId)
+        }
         menu = Entity.create(
             listOf(
                 Panel(R.id.menu_panel),
@@ -105,11 +108,29 @@ class ImmersiveActivity : AppSystemActivity() {
         systemManager.registerSystem(ViewerReadySystem(::placeInFrontOf))
     }
 
+    private fun desktopPanelSettings() = UIPanelSettings(
+        shape = QuadShapeOptions(width = 1.6f, height = 0.96f),
+        display = DpDisplayOptions(width = 1280f, height = 768f),
+    )
+
+    private fun createDesktop(panelId: Int) = Entity.create(
+        listOf(
+            Panel(panelId),
+            Transform(Pose(Vector3(0f, 1.3f, 1.5f))),
+            Grabbable(),
+            IsdkPanelResize(resizeMode = ResizeMode.Relayout),
+        ),
+    )
+
     private fun placeInFrontOf(viewerPose: Pose) {
         val viewerFacing = viewerPose.removePitchAndRoll()
-        val desktopPosition = viewerFacing.t + viewerFacing.forward() * 1.5f
+        desktops.forEachIndexed { index, desktop ->
+            val yaw = (index - (desktops.size - 1) / 2f) * 60f
+            val desktopFacing = Pose(viewerFacing.t, viewerFacing.q * Quaternion(0f, yaw, 0f))
+            val desktopPosition = desktopFacing.t + desktopFacing.forward() * 1.5f
+            desktop.setComponent(Transform(Pose(desktopPosition, desktopFacing.q)))
+        }
         val menuPosition = viewerFacing.t + viewerFacing.forward() * 1.0f + Vector3(0f, -0.5f, 0f)
-        desktop?.setComponent(Transform(Pose(desktopPosition, viewerFacing.q)))
         menu?.setComponent(Transform(Pose(menuPosition, viewerFacing.q)))
     }
 

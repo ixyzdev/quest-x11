@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:horizonos="http://schemas.horizonos/sdk">
     <horizonos:uses-horizonos-sdk
         horizonos:minSdkVersion="69"
@@ -11,6 +12,10 @@
         <activity
             android:name="com.termux.x11.MainActivity"
             android:allowEmbedded="true" />
+        <activity
+            android:name="com.termux.x11.MainActivity$MainActivityTagged"
+            android:allowEmbedded="true"
+            tools:ignore="Instantiatable" />
         <activity
             android:name="com.termux.x11.LoriePreferences"
             android:allowEmbedded="true" />
