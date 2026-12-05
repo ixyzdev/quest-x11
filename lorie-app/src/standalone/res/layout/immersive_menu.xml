@@ -33,11 +33,6 @@
     </LinearLayout>
 
     <TextView
-        android:id="@+id/desktop_window_button"
-        style="@style/Qx.ImmersiveRow"
-        android:text="@string/immersive_open_desktop_window" />
-
-    <TextView
         android:id="@+id/controller_buttons_button"
         style="@style/Qx.ImmersiveRow"
         android:text="@string/immersive_controller_buttons" />

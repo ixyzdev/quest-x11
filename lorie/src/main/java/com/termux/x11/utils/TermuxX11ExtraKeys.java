@@ -195,7 +195,7 @@ public class TermuxX11ExtraKeys implements ExtraKeysView.IExtraKeysView {
         if ("KEYBOARD".equals(key))
             mActivity.toggleKeyboardVisibility();
         else if ("DRAWER".equals(key) || "PREFERENCES".equals(key))
-            LorieApp.openSettings(mActivity, new Intent(mActivity, LoriePreferences.class) {{ setAction(ACTION_START_PREFERENCES_ACTIVITY); }});
+            LorieApp.openWindow(mActivity, new Intent(mActivity, LoriePreferences.class) {{ setAction(ACTION_START_PREFERENCES_ACTIVITY); }});
         else if ("EXIT".equals(key))
             mActivity.finish();
         else if ("PASTE".equals(key)) {
