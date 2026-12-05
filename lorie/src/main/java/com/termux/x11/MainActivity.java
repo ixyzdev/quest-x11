@@ -573,7 +573,7 @@ public class MainActivity extends AppCompatActivity {
         final RectF rect = getVisibleFrmRect();
         final View overlay = findViewById(R.id.no_server_signal);
         overlay.setTranslationX(rect.centerX() - parent.getWidth() / 2f);
-        overlay.setTranslationY(rect.bottom - parent.getHeight() - 12 * getResources().getDisplayMetrics().density);
+        overlay.setTranslationY(rect.bottom - parent.getHeight() - 16 * getResources().getDisplayMetrics().density);
     }
 
     private void makeSureHelpersAreVisibleAndInScreenBounds() {
@@ -597,21 +597,12 @@ public class MainActivity extends AppCompatActivity {
     private void showMouseAuxButtons(boolean show) {
         View v = findViewById(R.id.mouse_buttons);
         v.setVisibility((getLorieView().connected() && show && "1".equals(prefs.touchMode.get())) ? View.VISIBLE : View.GONE);
-        v.setAlpha(isInPictureInPictureMode ? 0.f : 0.7f);
+        v.setAlpha(isInPictureInPictureMode ? 0.f : 1.f);
         makeSureHelpersAreVisibleAndInScreenBounds();
     }
 
     public void toggleMouseAuxButtons() {
         showMouseAuxButtons(findViewById(R.id.mouse_buttons).getVisibility() != View.VISIBLE);
-    }
-
-    void setSize(View v, int width, int height) {
-        ViewGroup.LayoutParams p = v.getLayoutParams();
-        p.width = (int) (width * getResources().getDisplayMetrics().density);
-        p.height = (int) (height * getResources().getDisplayMetrics().density);
-        v.setLayoutParams(p);
-        v.setMinimumWidth((int) (width * getResources().getDisplayMetrics().density));
-        v.setMinimumHeight((int) (height * getResources().getDisplayMetrics().density));
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -632,22 +623,7 @@ public class MainActivity extends AppCompatActivity {
         boolean mouseHelperEnabled = prefs.showMouseHelper.get() && "1".equals(prefs.touchMode.get());
         primaryLayer.setVisibility(mouseHelperEnabled ? View.VISIBLE : View.GONE);
 
-        pos.setOnClickListener((v) -> {
-            if (secondaryLayer.getOrientation() == LinearLayout.HORIZONTAL) {
-                setSize(left, 48, 96);
-                setSize(right, 48, 96);
-                secondaryLayer.setOrientation(LinearLayout.VERTICAL);
-            } else {
-                setSize(left, 96, 48);
-                setSize(right, 96, 48);
-                secondaryLayer.setOrientation(LinearLayout.HORIZONTAL);
-            }
-            handler.postDelayed(() -> {
-                final RectF frmRect = getVisibleFrmRect();
-                primaryLayer.setX(MathUtils.clamp(primaryLayer.getX(), frmRect.left, frmRect.right - primaryLayer.getWidth()));
-                primaryLayer.setY(MathUtils.clamp(primaryLayer.getY(), frmRect.top, frmRect.bottom - primaryLayer.getHeight()));
-            }, 10);
-        });
+        findViewById(R.id.mouse_buttons_close).setOnClickListener((v) -> toggleMouseAuxButtons());
 
         Map.of(left, InputStub.BUTTON_LEFT, middle, InputStub.BUTTON_MIDDLE, right, InputStub.BUTTON_RIGHT)
                 .forEach((v, b) -> v.setOnTouchListener((__, e) -> {
@@ -963,7 +939,7 @@ public class MainActivity extends AppCompatActivity {
 
             // The window is not resized for the keyboard, so a bar along a side has to end above it.
             layoutParams.width = (pos == PAGER_POSITION_LEFT || pos == PAGER_POSITION_RIGHT) ? frm.getHeight() - imeHeight : frm.getWidth();
-            layoutParams.height = Math.round(37.5f * getResources().getDisplayMetrics().density *
+            layoutParams.height = Math.round(64f * getResources().getDisplayMetrics().density *
                     (extraKeysInfo == null ? 0 : extraKeysInfo.getMatrix().length));
 
             switch (pos) {
@@ -1276,7 +1252,7 @@ public class MainActivity extends AppCompatActivity {
         getLorieView().onPictureInPictureModeChanged(isInPictureInPictureMode);
         final ViewPager pager = getTerminalToolbarViewPager();
         pager.setAlpha(isInPictureInPictureMode ? 0.f : prefs.adjustHeightForEK.get() ? 1.f : ((float) prefs.opacityEKBar.get())/100);
-        findViewById(R.id.mouse_buttons).setAlpha(isInPictureInPictureMode ? 0.f : 0.7f);
+        findViewById(R.id.mouse_buttons).setAlpha(isInPictureInPictureMode ? 0.f : 1.f);
         findViewById(R.id.mouse_helper_visibility).setAlpha(isInPictureInPictureMode ? 0.f : 1.f);
         setTerminalToolbarView();
         if (!isInPictureInPictureMode)

@@ -7,9 +7,9 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.DrawableWrapper;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -122,13 +122,13 @@ public final class ExtraKeysView extends GridLayout {
     }
 
     /** Defines the default value for {@link #mButtonTextColor} */
-    public static final int DEFAULT_BUTTON_TEXT_COLOR = 0xFFFFFFFF;
+    public static final int DEFAULT_BUTTON_TEXT_COLOR = 0xFFECECEE;
     /** Defines the default value for {@link #mButtonActiveTextColor} */
-    public static final int DEFAULT_BUTTON_ACTIVE_TEXT_COLOR = 0xFF80DEEA;
+    public static final int DEFAULT_BUTTON_ACTIVE_TEXT_COLOR = 0xFF8AB8FF;
     /** Defines the default value for {@link #mButtonBackgroundColor} */
-    public static final int DEFAULT_BUTTON_BACKGROUND_COLOR = 0x00000000;
+    public static final int DEFAULT_BUTTON_BACKGROUND_COLOR = 0xFF2C2F36;
     /** Defines the default value for {@link #mButtonActiveBackgroundColor} */
-    public static final int DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR = 0xFF7F7F7F;
+    public static final int DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR = 0xFF1E2A40;
 
     /** Defines the minimum allowed duration in milliseconds for {@link #mLongPressTimeout}. */
     public static final int MIN_LONG_PRESS_DURATION = 200;
@@ -345,14 +345,7 @@ public final class ExtraKeysView extends GridLayout {
                 if (mBaseTextSize <= 0)
                     mBaseTextSize = button.getTextSize();
 
-                button.setBackground(new ColorDrawable(Color.BLACK) {
-                    public boolean isStateful() {
-                        return true;
-                    }
-                    public boolean hasFocusStateSpecified() {
-                        return true;
-                    }
-                });
+                button.setBackground(createKeyBackground(mButtonBackgroundColor));
                 if (!setIcon(button, buttonInfo.key))
                     button.setText(buttonInfo.display);
                 if (buttonInfo.popup != null)
@@ -370,7 +363,7 @@ public final class ExtraKeysView extends GridLayout {
                 button.setOnTouchListener((view, event) -> {
                     switch (event.getAction()) {
                         case MotionEvent.ACTION_DOWN:
-                            view.setBackgroundColor(mButtonActiveBackgroundColor);
+                            setKeyBackgroundColor(view, mButtonActiveBackgroundColor);
                             // Start long press scheduled executors which will be stopped in next MotionEvent
                             startScheduledExecutors(view, buttonInfo, button);
                             return true;
@@ -380,23 +373,23 @@ public final class ExtraKeysView extends GridLayout {
                                 // Show popup on swipe up
                                 if (mPopupWindow == null && (reverseRows ? (event.getY() > 0) : (event.getY() < 0))) {
                                     stopScheduledExecutors();
-                                    view.setBackgroundColor(mButtonBackgroundColor);
+                                    setKeyBackgroundColor(view, mButtonBackgroundColor);
                                     showPopup(view, buttonInfo.popup);
                                 }
                                 if (mPopupWindow != null && (reverseRows ? (event.getY() < 0) : (event.getY() > 0))) {
-                                    view.setBackgroundColor(mButtonActiveBackgroundColor);
+                                    setKeyBackgroundColor(view, mButtonActiveBackgroundColor);
                                     dismissPopup();
                                 }
                             }
                             return true;
 
                         case MotionEvent.ACTION_CANCEL:
-                            view.setBackgroundColor(mButtonBackgroundColor);
+                            setKeyBackgroundColor(view, mButtonBackgroundColor);
                             stopScheduledExecutors();
                             return true;
 
                         case MotionEvent.ACTION_UP:
-                            view.setBackgroundColor(mButtonBackgroundColor);
+                            setKeyBackgroundColor(view, mButtonBackgroundColor);
                             stopScheduledExecutors();
                             // If ACTION_UP up was not from a repetitive key or was with a key with a popup button
                             if (mLongPressCount == 0 || mPopupWindow != null) {
@@ -420,7 +413,9 @@ public final class ExtraKeysView extends GridLayout {
                 LayoutParams param = new GridLayout.LayoutParams();
                 param.width = 0;
                 param.height = 0;
-                param.setMargins(0, 0, 0, 0);
+                int horizontalMargin = Math.round(4 * getResources().getDisplayMetrics().density);
+                int verticalMargin = Math.round(8 * getResources().getDisplayMetrics().density);
+                param.setMargins(horizontalMargin, verticalMargin, horizontalMargin, verticalMargin);
                 param.columnSpec = GridLayout.spec(col, GridLayout.FILL, 1.f);
                 param.rowSpec = GridLayout.spec(row, GridLayout.FILL, 1.f);
                 button.setLayoutParams(param);
@@ -550,7 +545,7 @@ public final class ExtraKeysView extends GridLayout {
         button.setMinimumHeight(0);
         button.setWidth(width);
         button.setHeight(height);
-        button.setBackgroundColor(mButtonActiveBackgroundColor);
+        button.setBackground(createKeyBackground(mButtonActiveBackgroundColor));
         mPopupWindow = new PopupWindow(this);
         mPopupWindow.setWidth(LayoutParams.WRAP_CONTENT);
         mPopupWindow.setHeight(LayoutParams.WRAP_CONTENT);
@@ -728,6 +723,24 @@ public final class ExtraKeysView extends GridLayout {
      * A button of the bar, drawing what its popup key is in the top right corner, the way a keycap
      * hints at the symbols its key can also produce.
      */
+    private GradientDrawable createKeyBackground(int color) {
+        GradientDrawable background = new GradientDrawable() {
+            public boolean isStateful() {
+                return true;
+            }
+            public boolean hasFocusStateSpecified() {
+                return true;
+            }
+        };
+        background.setCornerRadius(12 * getResources().getDisplayMetrics().density);
+        background.setColor(color);
+        return background;
+    }
+
+    private void setKeyBackgroundColor(View view, int color) {
+        ((GradientDrawable) view.getBackground()).setColor(color);
+    }
+
     final class KeyButton extends Button {
         /** How much smaller than the button label the hint draws. */
         private static final float HINT_SCALE = 0.5f;
