@@ -53,6 +53,36 @@ public class ControllerLayoutTest {
     }
 
     @Test
+    public void immersiveButtonsAreReadPerHand() {
+        assertEquals("xr:B", ControllerLayout.xrInput("B"));
+        assertEquals("xr:Y", ControllerLayout.xrInput("Y"));
+        assertEquals("xr:A", ControllerLayout.xrInput("A"));
+        assertEquals("xr:Left stick", ControllerLayout.xrInput("Left stick"));
+        assertEquals(ControllerLayout.NOTHING, ControllerLayout.xrInput("Menu"));
+        assertEquals(ControllerLayout.NOTHING, ControllerLayout.xrInput("Meta"));
+        assertFalse(ControllerLayout.sends("xr:B", "xr:Y"));
+        assertTrue(ControllerLayout.isLeft("xr:Y"));
+        assertFalse(ControllerLayout.isLeft("xr:B"));
+    }
+
+    @Test
+    public void immersiveStickSelectionCoversItsOwnDirections() {
+        assertTrue(ControllerLayout.isStickGroup("xr:Left stick"));
+        assertFalse(ControllerLayout.isStickGroup("xr:Left stick up"));
+        assertTrue(ControllerLayout.sends("xr:Left stick", "xr:Left stick up"));
+        assertTrue(ControllerLayout.sends("xr:Left stick press", "xr:Left stick"));
+        assertFalse(ControllerLayout.sends("xr:Right stick up", "xr:Left stick"));
+    }
+
+    @Test
+    public void onlyImmersiveStickDirectionsRepeat() {
+        assertTrue(ControllerLayout.repeats("xr:Right stick down"));
+        assertFalse(ControllerLayout.repeats("xr:Right stick press"));
+        assertFalse(ControllerLayout.repeats("xr:A"));
+        assertFalse(ControllerLayout.repeats("scroll:up"));
+    }
+
+    @Test
     public void indexFollowsInputs() {
         assertEquals(0, ControllerLayout.index(ControllerLayout.BACK));
         assertEquals(4, ControllerLayout.index("scroll:right"));

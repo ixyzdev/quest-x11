@@ -30,10 +30,12 @@ import com.meta.spatial.toolkit.QuadShapeOptions
 import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.Visible
+import com.meta.spatial.vr.LocomotionSystem
 import com.meta.spatial.vr.VRFeature
 import com.termux.x11.ControllerButtonsActivity
 import com.termux.x11.LorieApp
 import com.termux.x11.MainActivity
+import com.termux.x11.input.ControllerButtons
 
 class ImmersiveActivity : AppSystemActivity() {
     private val desktops = mutableListOf<Entity>()
@@ -46,6 +48,9 @@ class ImmersiveActivity : AppSystemActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
+        systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
+            ControllerButtons.pressImmersive(applicationContext, button, down)
+        })
     }
 
     override fun registerPanels(): List<PanelRegistration> = listOf(
@@ -70,7 +75,7 @@ class ImmersiveActivity : AppSystemActivity() {
                 rootView.findViewById<View>(R.id.desktop_window_button)
                     ?.setOnClickListener { openInHome(MainActivity::class.java) }
                 rootView.findViewById<View>(R.id.controller_buttons_button)
-                    ?.setOnClickListener { openInHome(ControllerButtonsActivity::class.java) }
+                    ?.setOnClickListener { openControllerButtons() }
             },
         ),
     )
@@ -88,6 +93,8 @@ class ImmersiveActivity : AppSystemActivity() {
                 Transform(Pose()),
             ),
         )
+        showRoom(true)
+        systemManager.tryFindSystem<LocomotionSystem>()?.enableLocomotion(false)
         desktops += createDesktop(R.id.desktop_panel)
         for (tag in (application as LorieApp).displayTags) {
             val panelId = View.generateViewId()
@@ -145,6 +152,14 @@ class ImmersiveActivity : AppSystemActivity() {
     private fun toggleMenu() {
         menuVisible = !menuVisible
         menu?.setComponent(Visible(menuVisible))
+    }
+
+    private fun openControllerButtons() {
+        startActivity(
+            Intent(this, ControllerButtonsActivity::class.java)
+                .putExtra(ControllerButtonsActivity.EXTRA_IMMERSIVE, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 
     private fun openInHome(activityClass: Class<*>) {
