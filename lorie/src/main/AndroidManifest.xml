@@ -61,6 +61,7 @@
             android:supportsPictureInPicture="false"
             android:resizeableActivity="true"
             android:exported="true">
+            <layout android:defaultWidth="1024dp" android:defaultHeight="640dp" android:minWidth="720dp" android:minHeight="500dp" />
             <intent-filter>
                 <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
                 <action android:name="android.intent.action.MAIN" />
@@ -72,21 +73,27 @@
             android:name=".ControllerButtonsActivity"
             android:taskAffinity=".LoriePreferences"
             android:resizeableActivity="true"
-            android:exported="false" />
+            android:exported="false">
+            <layout android:defaultWidth="1024dp" android:defaultHeight="640dp" android:minWidth="720dp" android:minHeight="500dp" />
+        </activity>
         <activity
             android:theme="@style/Theme.QuestX11"
             android:excludeFromRecents="true"
             android:name=".QxPreferencesActivity"
             android:taskAffinity=".LoriePreferences"
             android:resizeableActivity="true"
-            android:exported="false" />
+            android:exported="false">
+            <layout android:defaultWidth="1024dp" android:defaultHeight="640dp" android:minWidth="720dp" android:minHeight="500dp" />
+        </activity>
         <activity
             android:theme="@style/Theme.QuestX11"
             android:excludeFromRecents="true"
             android:name=".QxDisplaysActivity"
             android:taskAffinity=".LoriePreferences"
             android:resizeableActivity="true"
-            android:exported="false" />
+            android:exported="false">
+            <layout android:defaultWidth="1024dp" android:defaultHeight="640dp" android:minWidth="720dp" android:minHeight="500dp" />
+        </activity>
 	    <meta-data android:name="android.allow_multiple_resumed_activities" android:value="true" />
 
         <service android:name=".utils.KeyInterceptor"
