@@ -5,6 +5,7 @@ import static com.termux.x11.CmdEntryPoint.ACTION_START;
 import static com.termux.x11.LoriePreferences.ACTION_PREFERENCES_CHANGED;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Application;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -33,6 +34,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 
 public class LorieApp extends Application {
     public static final int NOTIFICATION_ID = 7892;
@@ -43,6 +45,15 @@ public class LorieApp extends Application {
     public final Map<String, IBinder> pendingConnections = new HashMap<>();
 
     private Notification baseNotification;
+    public Consumer<Intent> scenePanelOpener;
+
+    public static void openSettings(Activity activity, Intent intent) {
+        Consumer<Intent> scenePanelOpener = ((LorieApp) activity.getApplication()).scenePanelOpener;
+        if (scenePanelOpener != null)
+            scenePanelOpener.accept(intent);
+        else
+            activity.startActivity(intent);
+    }
 
     /** Tags of every "-tag" X server this process knows about, with or without a window open. */
     public Set<String> getDisplayTags() {

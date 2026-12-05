@@ -44,6 +44,7 @@
                 android:padding="4dp">
 
                 <TextView
+                    android:id="@+id/controller_buttons_2d"
                     style="@style/ControllerButtons.Pill"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/controller_buttons_segment_active"
@@ -55,7 +56,7 @@
 
                 <TextView
                     android:id="@+id/controller_buttons_immersive"
-                    style="@style/ControllerButtons.Pill.Unavailable"
+                    style="@style/ControllerButtons.Pill"
                     android:background="@drawable/controller_buttons_pill_quiet"
                     android:paddingStart="24dp"
                     android:paddingEnd="24dp"

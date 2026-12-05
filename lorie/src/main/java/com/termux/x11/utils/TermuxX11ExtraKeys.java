@@ -19,6 +19,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 import com.termux.x11.extrakeys.*;
+import com.termux.x11.LorieApp;
 import com.termux.x11.LoriePreferences;
 import com.termux.x11.MainActivity;
 
@@ -194,7 +195,7 @@ public class TermuxX11ExtraKeys implements ExtraKeysView.IExtraKeysView {
         if ("KEYBOARD".equals(key))
             mActivity.toggleKeyboardVisibility();
         else if ("DRAWER".equals(key) || "PREFERENCES".equals(key))
-            mActivity.startActivity(new Intent(mActivity, LoriePreferences.class) {{ setAction(ACTION_START_PREFERENCES_ACTIVITY); }});
+            LorieApp.openSettings(mActivity, new Intent(mActivity, LoriePreferences.class) {{ setAction(ACTION_START_PREFERENCES_ACTIVITY); }});
         else if ("EXIT".equals(key))
             mActivity.finish();
         else if ("PASTE".equals(key)) {
