@@ -1,16 +1,20 @@
 package com.termux.x11;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.widget.Toast;
+import android.os.Build;
+import android.os.Bundle;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 public final class QxDesktopStarter {
+    static final String ACTION_RESULT = "com.termux.x11.ACTION_DESKTOP_START_RESULT";
+    static final String ALLOW_EXTERNAL_APPS_FIX = "echo allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings";
     private static final String PERMISSION = "com.termux.permission.RUN_COMMAND";
     private static final String TERMUX_HOME = "/data/data/com.termux/files/home";
     private static final String TERMUX_BASH = "/data/data/com.termux/files/usr/bin/bash";
@@ -19,7 +23,10 @@ public final class QxDesktopStarter {
     private static final String FILE = "desktopStart";
     private static final String START_ON_OPEN = "startOnOpen";
     private static final String SHARE_OVER_VNC = "shareOverVnc";
+    private static final int TERMUX_SUCCESS = -1;
     private static boolean startedOnOpen;
+
+    enum Outcome { SENT, NO_PERMISSION, NO_TERMUX }
 
     private QxDesktopStarter() {}
 
@@ -43,31 +50,56 @@ public final class QxDesktopStarter {
         store(context).edit().putBoolean(SHARE_OVER_VNC, enabled).apply();
     }
 
-    static void startOnOpenOnce(Activity activity) {
-        if (startedOnOpen || !startOnOpen(activity))
-            return;
+    static boolean shouldStartOnOpen(Context context) {
+        if (startedOnOpen || !startOnOpen(context))
+            return false;
         startedOnOpen = true;
-        start(activity);
+        return true;
     }
 
-    static void start(Activity activity) {
+    static Outcome start(Activity activity) {
         if (ContextCompat.checkSelfPermission(activity, PERMISSION) != PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(activity, R.string.qx_run_command_denied, Toast.LENGTH_LONG).show();
             ActivityCompat.requestPermissions(activity, new String[] { PERMISSION }, 0);
-            return;
+            return Outcome.NO_PERMISSION;
         }
         String command = shareOverVnc(activity) ? START_COMMAND + " && " + VNC_COMMAND : START_COMMAND;
+        Intent result = new Intent(ACTION_RESULT).setPackage(activity.getPackageName());
+        int mutable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
         Intent intent = new Intent("com.termux.RUN_COMMAND")
                 .setClassName("com.termux", "com.termux.app.RunCommandService")
                 .putExtra("com.termux.RUN_COMMAND_PATH", TERMUX_BASH)
                 .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", new String[] { "-c", command })
                 .putExtra("com.termux.RUN_COMMAND_WORKDIR", TERMUX_HOME)
-                .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true);
+                .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
+                .putExtra("com.termux.RUN_COMMAND_PENDING_INTENT",
+                        PendingIntent.getBroadcast(activity, 0, result, PendingIntent.FLAG_UPDATE_CURRENT | mutable));
         try {
             activity.startService(intent);
-            Toast.makeText(activity, R.string.qx_starting_desktop, Toast.LENGTH_SHORT).show();
+            return Outcome.SENT;
         } catch (RuntimeException exception) {
-            Toast.makeText(activity, R.string.qx_run_command_failed, Toast.LENGTH_LONG).show();
+            return Outcome.NO_TERMUX;
         }
+    }
+
+    static boolean succeeded(Intent intent) {
+        Bundle result = intent.getBundleExtra("result");
+        return result != null && result.getInt("err", TERMUX_SUCCESS) == TERMUX_SUCCESS && result.getInt("exitCode", 0) == 0;
+    }
+
+    static boolean blockedByTermux(Intent intent) {
+        Bundle result = intent.getBundleExtra("result");
+        return result != null && result.getString("errmsg", "").contains("allow-external-apps");
+    }
+
+    static String failure(Intent intent) {
+        Bundle result = intent.getBundleExtra("result");
+        if (result == null)
+            return "";
+        if (result.getInt("err", TERMUX_SUCCESS) != TERMUX_SUCCESS)
+            return result.getString("errmsg", "");
+        String output = (result.getString("stdout", "") + "\n" + result.getString("stderr", "")).trim()
+                .replaceAll("\u001B\\[[0-9;]*m", "");
+        String[] lines = output.split("\n");
+        return "exit " + result.getInt("exitCode", 0) + (output.isEmpty() ? "" : ": " + lines[lines.length - 1].trim());
     }
 }
