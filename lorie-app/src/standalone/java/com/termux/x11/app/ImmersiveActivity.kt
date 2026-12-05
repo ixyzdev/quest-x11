@@ -17,6 +17,7 @@ import com.meta.spatial.isdk.ResizeMode
 import com.meta.spatial.runtime.ReferenceSpace
 import com.meta.spatial.toolkit.ActivityPanelRegistration
 import com.meta.spatial.toolkit.AppSystemActivity
+import com.meta.spatial.toolkit.AvatarSystem
 import com.meta.spatial.toolkit.DpDisplayOptions
 import com.meta.spatial.toolkit.Grabbable
 import com.meta.spatial.toolkit.IntentPanelRegistration
@@ -94,6 +95,10 @@ class ImmersiveActivity : AppSystemActivity() {
         )
         showRoom(true)
         systemManager.tryFindSystem<LocomotionSystem>()?.enableLocomotion(false)
+        systemManager.tryFindSystem<AvatarSystem>()?.apply {
+            setShowHands(false)
+            setShowControllers(false)
+        }
         desktops += createDesktop(R.id.desktop_panel)
         for (tag in (application as LorieApp).displayTags) {
             val panelId = View.generateViewId()
