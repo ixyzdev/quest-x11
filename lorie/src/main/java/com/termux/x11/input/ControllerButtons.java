@@ -150,7 +150,7 @@ public class ControllerButtons {
             switch (action) {
                 case "app:toggle soft keyboard": activity.toggleKeyboardVisibility(); break;
                 case "app:toggle additional key bar": activity.toggleExtraKeys(); break;
-                case "app:open preferences": LorieApp.openSettings(activity, new Intent(activity, LoriePreferences.class) {{ setAction(Intent.ACTION_MAIN); }}); break;
+                case "app:open preferences": LorieApp.openWindow(activity, new Intent(activity, LoriePreferences.class) {{ setAction(Intent.ACTION_MAIN); }}); break;
                 case "app:toggle fullscreen": activity.prefs.fullscreen.put(!activity.prefs.fullscreen.get()); break;
             }
         }
