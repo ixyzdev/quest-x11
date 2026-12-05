@@ -20,7 +20,7 @@ public class NotConnectedView extends LinearLayout {
         findViewById(R.id.open_termux_button).setOnClickListener(view -> openTermux());
         TextView display = findViewById(R.id.not_connected_display);
         String tag = getContext() instanceof MainActivity ? ((MainActivity) getContext()).getTag() : "";
-        display.setText(tag.isEmpty() ? getContext().getString(R.string.qx_main_desktop) : tag);
+        display.setText(QxDisplayLabels.name(getContext(), tag));
     }
 
     private void openTermux() {
