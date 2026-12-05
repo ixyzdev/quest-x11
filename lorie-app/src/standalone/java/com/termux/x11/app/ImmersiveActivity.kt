@@ -32,7 +32,6 @@ import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.Visible
 import com.meta.spatial.vr.LocomotionSystem
 import com.meta.spatial.vr.VRFeature
-import com.termux.x11.ControllerButtonsActivity
 import com.termux.x11.LorieApp
 import com.termux.x11.MainActivity
 import com.termux.x11.input.ControllerButtons
@@ -156,8 +155,8 @@ class ImmersiveActivity : AppSystemActivity() {
 
     private fun openControllerButtons() {
         startActivity(
-            Intent(this, ControllerButtonsActivity::class.java)
-                .putExtra(ControllerButtonsActivity.EXTRA_IMMERSIVE, true)
+            Intent().setClassName(this, "com.termux.x11.ControllerButtonsActivity")
+                .putExtra("immersive", true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
