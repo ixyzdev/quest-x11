@@ -83,4 +83,18 @@
     <string name="qx_pref_classic_summary">The classic list with every option</string>
     <string name="qx_pref_permission_denied">Permission denied</string>
     <string name="qx_pref_permission_secure_settings">The app needs WRITE_SECURE_SETTINGS to turn on the accessibility service by itself. Grant it once from a computer:\n\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="qx_displays_title">Displays</string>
+    <string name="qx_display_connected">Connected</string>
+    <string name="qx_display_waiting">Waiting for the desktop</string>
+    <string name="qx_display_connected_elsewhere">Connected · open in another window</string>
+    <string name="qx_display_open_elsewhere">Open in another window</string>
+    <string name="qx_display_running">Running, no window yet</string>
+    <string name="qx_display_rename">Rename</string>
+    <string name="qx_display_rename_title">Display name</string>
+    <string name="qx_display_this_window">This window</string>
+    <string name="qx_display_bring_to_front">Bring to front</string>
+    <string name="qx_display_open_window">Open window</string>
+    <string name="qx_display_color">Color of %1$s</string>
+    <string name="qx_display_corner_label">Corner label</string>
+    <string name="qx_display_corner_label_summary">Show the display name in a corner when several windows are open</string>
 </resources>

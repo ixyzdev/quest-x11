@@ -79,6 +79,13 @@
             android:taskAffinity=".LoriePreferences"
             android:resizeableActivity="true"
             android:exported="false" />
+        <activity
+            android:theme="@style/Theme.QuestX11"
+            android:excludeFromRecents="true"
+            android:name=".QxDisplaysActivity"
+            android:taskAffinity=".LoriePreferences"
+            android:resizeableActivity="true"
+            android:exported="false" />
 	    <meta-data android:name="android.allow_multiple_resumed_activities" android:value="true" />
 
         <service android:name=".utils.KeyInterceptor"

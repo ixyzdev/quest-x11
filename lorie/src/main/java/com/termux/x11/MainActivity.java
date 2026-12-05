@@ -58,12 +58,10 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.math.MathUtils;
 import androidx.core.view.ViewCompat;
@@ -201,23 +199,8 @@ public class MainActivity extends AppCompatActivity {
         return result;
     }
 
-    private void showDisplaysDialog() {
-        Set<String> tagSet = app.getDisplayTags();
-        tagSet.remove(tag);
-        if (tagSet.isEmpty()) {
-            Toast.makeText(this, R.string.displays_dialog_empty, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        List<String> tags = new ArrayList<>(tagSet);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.displays_dialog_title)
-                .setItems(tags.toArray(new CharSequence[0]), (dialog, which) -> startTaggedActivity(new Intent().setData(Uri.parse(tags.get(which)))))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
     /** Launches (or switches to) the MainActivityTagged window for the given intent's data. */
-    private void startTaggedActivity(Intent intent) {
+    void startTaggedActivity(Intent intent) {
         intent.setClass(this, MainActivityTagged.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         // Horizon OS replaces the focused panel with a new one unless it is launched adjacent.
@@ -326,7 +309,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.preferences_button).setOnClickListener((l) -> startActivity(new Intent(this, LoriePreferences.class) {{ setAction(Intent.ACTION_MAIN); }}));
         findViewById(R.id.help_button).setOnClickListener((l) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/termux/termux-x11/blob/master/README.md#running-graphical-applications"))));
         findViewById(R.id.exit_button).setOnClickListener((l) -> finish());
-        findViewById(R.id.displays_button).setOnClickListener((l) -> showDisplaysDialog());
+        findViewById(R.id.displays_button).setOnClickListener((l) -> startActivity(new Intent(this, QxDisplaysActivity.class).putExtra(QxDisplaysActivity.EXTRA_TAG, tag)));
 
         LorieView lorieView = findViewById(R.id.lorieView);
         View lorieParent = (View) lorieView.getParent();
@@ -424,6 +407,7 @@ public class MainActivity extends AppCompatActivity {
         if (mInputHandler != null)
             mInputHandler.onDestroy();
         instances.values().removeIf(ref -> ref.get() == this);
+        QxDisplayLabels.refreshCornerLabels();
         // A tagged window cannot knock on its X server's port, so keep the connection for the next window.
         if (service != null && service.asBinder().isBinderAlive())
             app.pendingConnections.put(tag, service.asBinder());
@@ -832,6 +816,7 @@ public class MainActivity extends AppCompatActivity {
             return;
 
         app.onActivityResumed(this);
+        QxDisplayLabels.refreshCornerLabels();
 
         orientationListener.enable();
         setTerminalToolbarView();

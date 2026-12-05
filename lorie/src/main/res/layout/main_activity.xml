@@ -32,6 +32,23 @@
 
     </FrameLayout>
 
+    <TextView
+        android:id="@+id/display_label"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="16dp"
+        android:background="@drawable/qx_chip"
+        android:clickable="false"
+        android:drawablePadding="8dp"
+        android:focusable="false"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/qx_text"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/mouse_helper_visibility"
         android:layout_width="wrap_content"
