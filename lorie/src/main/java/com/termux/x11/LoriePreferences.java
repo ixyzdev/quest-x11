@@ -83,6 +83,7 @@ import java.util.regex.PatternSyntaxException;
 @SuppressWarnings("deprecation")
 public class LoriePreferences extends AppCompatActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
     static final String ACTION_PREFERENCES_CHANGED = "com.termux.x11.ACTION_PREFERENCES_CHANGED";
+    static final String EXTRA_CLASSIC = "com.termux.x11.EXTRA_CLASSIC";
     private Prefs prefs;
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
@@ -128,6 +129,11 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
     protected void onCreate(Bundle savedInstanceState) {
         prefs = ((LorieApp) getApplication()).getPrefs(this);
         super.onCreate(savedInstanceState);
+        if (!getIntent().getBooleanExtra(EXTRA_CLASSIC, false)) {
+            startActivity(new Intent(this, QxPreferencesActivity.class).setAction(getIntent().getAction()));
+            finish();
+            return;
+        }
         getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new LoriePreferenceFragment(null)).commit();
 
         ActionBar actionBar = getSupportActionBar();
