@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.termux.x11.NotConnectedView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/qx_bg"
+    android:orientation="vertical"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        style="@style/Qx.Header"
+        android:layout_height="wrap_content"
+        android:minHeight="104dp">
+
+        <TextView
+            android:id="@+id/not_connected_display"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/qx_chip"
+            android:drawableStart="@drawable/qx_dot"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/qx_text_2"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="32dp"
+            android:paddingEnd="32dp"
+            android:paddingBottom="24dp">
+
+            <ImageView
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:background="@drawable/qx_icon_tile"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/ic_qx_waiting"
+                android:tint="@color/qx_accent_text" />
+
+            <TextView
+                style="@style/Qx.Text.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:gravity="center"
+                android:text="@string/qx_waiting_title"
+                android:textSize="32sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.2"
+                android:maxWidth="560dp"
+                android:text="@string/qx_waiting_text"
+                android:textColor="@color/qx_text_2"
+                android:textSize="18sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:orientation="horizontal">
+
+                <LinearLayout style="@style/Qx.StepCard">
+
+                    <TextView
+                        style="@style/Qx.StepNumber"
+                        android:text="1" />
+
+                    <TextView
+                        style="@style/Qx.StepText"
+                        android:text="@string/qx_waiting_step_1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Qx.StepCard"
+                    android:layout_marginStart="16dp">
+
+                    <TextView
+                        style="@style/Qx.StepNumber"
+                        android:text="2" />
+
+                    <TextView
+                        style="@style/Qx.StepText"
+                        android:text="@string/qx_waiting_step_2" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Qx.StepCard"
+                    android:layout_marginStart="16dp">
+
+                    <TextView
+                        style="@style/Qx.StepNumber"
+                        android:text="3" />
+
+                    <TextView
+                        style="@style/Qx.StepText"
+                        android:text="@string/qx_waiting_step_3" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/open_termux_button"
+                style="@style/Qx.Pill.Primary"
+                android:layout_marginTop="28dp"
+                android:drawableStart="@drawable/ic_qx_terminal"
+                android:paddingStart="32dp"
+                android:paddingEnd="32dp"
+                android:text="@string/qx_open_termux"
+                android:textSize="17sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <HorizontalScrollView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="104dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="32dp"
+            android:paddingEnd="32dp"
+            android:paddingBottom="22dp">
+
+            <TextView
+                android:id="@+id/preferences_button"
+                style="@style/Qx.Pill"
+                android:drawableStart="@drawable/ic_extra_key_settings"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/preferences_button_text" />
+
+            <TextView
+                android:id="@+id/displays_button"
+                style="@style/Qx.Pill"
+                android:layout_marginStart="16dp"
+                android:drawableStart="@drawable/lorie_ic_displays"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/displays_button_text" />
+
+            <TextView
+                android:id="@+id/help_button"
+                style="@style/Qx.Pill"
+                android:layout_marginStart="16dp"
+                android:drawableStart="@drawable/lorie_ic_help"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/help_button_text" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="16dp"
+                android:background="@color/qx_border" />
+
+            <TextView
+                android:id="@+id/exit_button"
+                style="@style/Qx.Pill.Outlined"
+                android:layout_marginStart="16dp"
+                android:drawableStart="@drawable/lorie_ic_exit"
+                android:drawableTint="@color/qx_text_2"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/exit_button_text"
+                android:textColor="@color/qx_text_2" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</com.termux.x11.NotConnectedView>
