@@ -66,7 +66,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:theme="@style/ControllerButtonsTheme"
+            android:theme="@style/Theme.QuestX11"
             android:excludeFromRecents="true"
             android:name=".ControllerButtonsActivity"
             android:taskAffinity=".LoriePreferences"
