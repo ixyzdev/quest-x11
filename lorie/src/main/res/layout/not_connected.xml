@@ -139,6 +139,19 @@
                     android:textSize="17sp" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/start_desktop_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.2"
+                android:maxWidth="560dp"
+                android:padding="8dp"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/desktop_start_options"
                 android:layout_width="560dp"
