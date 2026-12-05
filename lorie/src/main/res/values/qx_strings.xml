@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qx_main_desktop">Main desktop</string>
+    <string name="qx_waiting_title">Waiting for the desktop</string>
+    <string name="qx_waiting_text">Start the desktop in Termux. It appears in this window as soon as it connects.</string>
+    <string name="qx_waiting_step_1">Open Termux</string>
+    <string name="qx_waiting_step_2">Run your desktop start command</string>
+    <string name="qx_waiting_step_3">Come back here. Nothing else to do.</string>
+    <string name="qx_open_termux">Open Termux</string>
+    <string name="qx_termux_missing">Termux is not installed</string>
+</resources>
