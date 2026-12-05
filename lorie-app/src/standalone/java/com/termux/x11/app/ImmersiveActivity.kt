@@ -5,8 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
-import android.widget.Switch
+import android.widget.CompoundButton
 import com.meta.spatial.core.Color4
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
@@ -32,6 +31,7 @@ import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.Visible
 import com.meta.spatial.vr.VRFeature
+import com.termux.x11.ControllerButtonsActivity
 import com.termux.x11.LorieApp
 import com.termux.x11.MainActivity
 
@@ -64,10 +64,13 @@ class ImmersiveActivity : AppSystemActivity() {
                 )
             },
             panelSetupWithRootView = { rootView, _, _ ->
-                rootView.findViewById<Switch>(R.id.passthrough_switch)
-                    ?.setOnCheckedChangeListener { _, checked -> showRoom(checked) }
-                rootView.findViewById<Button>(R.id.desktop_window_button)
-                    ?.setOnClickListener { openDesktopWindowInHome() }
+                val roomSwitch = rootView.findViewById<CompoundButton>(R.id.passthrough_switch)
+                roomSwitch?.setOnCheckedChangeListener { _, checked -> showRoom(checked) }
+                rootView.findViewById<View>(R.id.room_row)?.setOnClickListener { roomSwitch?.toggle() }
+                rootView.findViewById<View>(R.id.desktop_window_button)
+                    ?.setOnClickListener { openInHome(MainActivity::class.java) }
+                rootView.findViewById<View>(R.id.controller_buttons_button)
+                    ?.setOnClickListener { openInHome(ControllerButtonsActivity::class.java) }
             },
         ),
     )
@@ -144,21 +147,21 @@ class ImmersiveActivity : AppSystemActivity() {
         menu?.setComponent(Visible(menuVisible))
     }
 
-    private fun openDesktopWindowInHome() {
-        val desktopWindowIntent = Intent(this, MainActivity::class.java).apply {
+    private fun openInHome(activityClass: Class<*>) {
+        val windowIntent = Intent(this, activityClass).apply {
             action = Intent.ACTION_MAIN
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        val pendingDesktopWindow = PendingIntent.getActivity(
+        val pendingWindow = PendingIntent.getActivity(
             this,
             0,
-            desktopWindowIntent,
+            windowIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val homeIntent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            .putExtra("extra_launch_in_home_pending_intent", pendingDesktopWindow)
+            .putExtra("extra_launch_in_home_pending_intent", pendingWindow)
         startActivity(homeIntent)
         finishAndRemoveTask()
     }

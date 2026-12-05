@@ -1,23 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#E6202020"
+    android:background="@drawable/immersive_menu_background"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:padding="24dp">
-    <Switch
-        android:id="@+id/passthrough_switch"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:checked="false"
-        android:text="@string/immersive_show_room"
-        android:textColor="#FFFFFF"
-        android:textSize="24sp" />
-    <Button
+    android:padding="24dp"
+    android:theme="@style/Theme.QuestX11">
+
+    <LinearLayout
+        android:id="@+id/room_row"
+        style="@style/Qx.ImmersiveRow"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/immersive_show_room"
+            android:textColor="@color/qx_text"
+            android:textSize="20sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/passthrough_switch"
+            style="@style/Qx.Switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false" />
+    </LinearLayout>
+
+    <TextView
         android:id="@+id/desktop_window_button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/immersive_open_desktop_window"
-        android:textSize="24sp" />
+        style="@style/Qx.ImmersiveRow"
+        android:text="@string/immersive_open_desktop_window" />
+
+    <TextView
+        android:id="@+id/controller_buttons_button"
+        style="@style/Qx.ImmersiveRow"
+        android:text="@string/immersive_controller_buttons" />
 </LinearLayout>
