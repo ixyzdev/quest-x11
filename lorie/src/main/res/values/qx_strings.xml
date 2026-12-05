@@ -57,7 +57,14 @@
     <string name="qx_pref_bar_opacity">Opacity</string>
     <string name="qx_pref_solid">Solid</string>
     <string name="qx_pref_edit_json">Edit as JSON</string>
-    <string name="qx_pref_edit_json_summary">Change which keys the bar shows</string>
+    <string name="qx_pref_edit_json_summary">For popups, macros and anything the grid does not cover</string>
+    <string name="qx_pref_bar_keys">Keys on the bar</string>
+    <string name="qx_pref_keys_row">Row %1$d</string>
+    <string name="qx_pref_keys_invalid">The keys configuration is not valid JSON. Fix it as text.</string>
+    <string name="qx_pref_move_left">Move left</string>
+    <string name="qx_pref_move_right">Move right</string>
+    <string name="qx_pref_remove">Remove</string>
+    <string name="qx_pref_add_key">Add a key after the selected one</string>
     <string name="qx_pref_reset">Reset</string>
     <string name="qx_pref_android_volume">Android volume control</string>
     <string name="qx_pref_android_media">Android media control</string>
