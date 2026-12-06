@@ -317,7 +317,9 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
 
             with("showAdditionalKbd", p -> p.setLayoutResource(R.layout.preference));
             with("version", p -> p.setSummary(BuildConfig.VERSION_NAME));
-            with("immersiveDesktop", p -> p.setVisible(immersiveDesktopIntent().resolveActivity(requireContext().getPackageManager()) != null));
+            boolean immersiveAvailable = immersiveDesktopIntent().resolveActivity(requireContext().getPackageManager()) != null;
+            boolean insideImmersiveScene = ((LorieApp) requireActivity().getApplication()).sceneWindowOpener != null;
+            with("immersiveDesktop", p -> p.setVisible(immersiveAvailable && !insideImmersiveScene));
 
             setSummary("displayStretch", R.string.lorie_pref_summary_requiresExactOrCustom);
             setSummary("adjustResolution", R.string.lorie_pref_summary_requiresExactOrCustom);

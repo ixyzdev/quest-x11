@@ -42,7 +42,14 @@ import com.termux.x11.utils.KeyInterceptor;
 import com.termux.x11.utils.SamsungDexUtils;
 import com.termux.x11.utils.TermuxX11ExtraKeys;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -60,6 +67,11 @@ public class QxPreferencesActivity extends AppCompatActivity {
             "backButtonAction", "volumeUpAction", "volumeDownAction", "mediaKeysAction", "swipeUpAction",
             "swipeDownAction", "notificationTapAction", "notificationButton0Action", "notificationButton1Action",
     };
+    private static final String[] ADDABLE_KEYS = {
+            "ESC", "TAB", "CTRL", "ALT", "SHIFT", "META", "FN", "HOME", "END", "PGUP", "PGDN", "INS", "DEL", "BKSP",
+            "ENTER", "SPACE", "UP", "DOWN", "LEFT", "RIGHT", "/", "-", "|", "~", "F1", "F2", "F3", "F4", "F5", "F6",
+            "F7", "F8", "F9", "F10", "F11", "F12", "KEYBOARD", "PREFERENCES", "PASTE", "MOUSE_HELPER", "EXIT",
+    };
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override
@@ -73,6 +85,8 @@ public class QxPreferencesActivity extends AppCompatActivity {
     private LinearLayout content;
     private int section = DISPLAY;
     private String expanded;
+    private int selectedRow = -1;
+    private int selectedKey = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -87,7 +101,9 @@ public class QxPreferencesActivity extends AppCompatActivity {
         content = findViewById(R.id.qx_preferences_content);
         findViewById(R.id.qx_preferences_back).setOnClickListener(view -> finish());
         View immersive = findViewById(R.id.qx_preferences_immersive);
-        immersive.setVisibility(immersiveDesktopIntent().resolveActivity(getPackageManager()) != null ? View.VISIBLE : View.GONE);
+        boolean immersiveAvailable = immersiveDesktopIntent().resolveActivity(getPackageManager()) != null;
+        boolean insideImmersiveScene = ((LorieApp) getApplication()).sceneWindowOpener != null;
+        immersive.setVisibility(immersiveAvailable && !insideImmersiveScene ? View.VISIBLE : View.GONE);
         immersive.setOnClickListener(view -> openImmersiveDesktop());
 
         ScrollView scroll = findViewById(R.id.qx_preferences_scroll);
@@ -140,6 +156,7 @@ public class QxPreferencesActivity extends AppCompatActivity {
     private void open(int target) {
         section = target;
         expanded = null;
+        selectedRow = selectedKey = -1;
         render();
         ((ScrollView) findViewById(R.id.qx_preferences_scroll)).scrollTo(0, 0);
     }
@@ -280,9 +297,125 @@ public class QxPreferencesActivity extends AppCompatActivity {
         String[] opacities = percentages(OPACITIES);
         opacities[opacities.length - 1] = getString(R.string.qx_pref_solid);
         intPills(bar, "opacityEKBar", OPACITIES, opacities);
-        actionRow(panel(R.string.lorie_pref_extra_keys_config), getString(R.string.qx_pref_edit_json), getString(R.string.qx_pref_edit_json_summary), this::editExtraKeysAsJson);
+        renderExtraKeysEditor(panel(R.string.qx_pref_bar_keys));
 
         switchRow(panel(0), "clipboardEnable");
+    }
+
+    private void renderExtraKeysEditor(LinearLayout panel) {
+        List<List<Object>> rows;
+        try {
+            rows = extraKeyRows();
+        } catch (JSONException exception) {
+            TextView invalid = text(getString(R.string.qx_pref_keys_invalid), R.style.Qx_Text_Description);
+            invalid.setTextColor(ContextCompat.getColor(this, R.color.qx_error_text));
+            invalid.setPadding(dp(16), 0, dp(16), dp(8));
+            panel.addView(invalid);
+            actionRow(panel, getString(R.string.qx_pref_edit_json), getString(R.string.qx_pref_edit_json_summary), this::editExtraKeysAsJson);
+            return;
+        }
+        if (selectedRow >= rows.size() || (selectedRow >= 0 && selectedKey >= rows.get(selectedRow).size()))
+            selectedRow = selectedKey = -1;
+
+        for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
+            List<Object> row = rows.get(rowIndex);
+            String[] indexes = new String[row.size()];
+            String[] labels = new String[row.size()];
+            for (int keyIndex = 0; keyIndex < row.size(); keyIndex++) {
+                indexes[keyIndex] = String.valueOf(keyIndex);
+                labels[keyIndex] = keyLabel(row.get(keyIndex));
+            }
+            int currentRow = rowIndex;
+            heading(panel, getString(R.string.qx_pref_keys_row, rowIndex + 1));
+            pills(panel, indexes, labels, rowIndex == selectedRow ? String.valueOf(selectedKey) : null,
+                    value -> selectKey(currentRow, Integer.parseInt(value)));
+        }
+
+        if (selectedRow >= 0) {
+            List<Object> row = rows.get(selectedRow);
+            QxFlowLayout actions = pills(panel, new String[0], new String[0], null, value -> {});
+            actions.setPadding(dp(16), dp(16), dp(16), 0);
+            if (selectedKey > 0)
+                actions.addView(keyAction(R.string.qx_pref_move_left, () -> moveKey(rows, -1)));
+            if (selectedKey < row.size() - 1)
+                actions.addView(keyAction(R.string.qx_pref_move_right, () -> moveKey(rows, 1)));
+            actions.addView(keyAction(R.string.qx_pref_remove, () -> removeKey(rows)));
+        }
+
+        heading(panel, getString(R.string.qx_pref_add_key));
+        pills(panel, ADDABLE_KEYS, ADDABLE_KEYS, null, key -> addKey(rows, key));
+        TextView spacer = new TextView(this);
+        spacer.setHeight(dp(16));
+        panel.addView(spacer);
+        actionRow(panel, getString(R.string.qx_pref_edit_json), getString(R.string.qx_pref_edit_json_summary), this::editExtraKeysAsJson);
+    }
+
+    private TextView keyAction(int label, Runnable action) {
+        TextView pill = pill(getString(label), R.style.Qx_Pill_Outlined, false);
+        pill.setOnClickListener(view -> action.run());
+        return pill;
+    }
+
+    private void selectKey(int row, int key) {
+        boolean same = row == selectedRow && key == selectedKey;
+        selectedRow = same ? -1 : row;
+        selectedKey = same ? -1 : key;
+        render();
+    }
+
+    private void moveKey(List<List<Object>> rows, int offset) {
+        Collections.swap(rows.get(selectedRow), selectedKey, selectedKey + offset);
+        selectedKey += offset;
+        saveExtraKeyRows(rows);
+    }
+
+    private void removeKey(List<List<Object>> rows) {
+        rows.get(selectedRow).remove(selectedKey);
+        if (rows.get(selectedRow).isEmpty())
+            rows.remove(selectedRow);
+        selectedRow = selectedKey = -1;
+        saveExtraKeyRows(rows);
+    }
+
+    private void addKey(List<List<Object>> rows, String key) {
+        if (rows.isEmpty())
+            rows.add(new ArrayList<>());
+        if (selectedRow < 0) {
+            selectedRow = rows.size() - 1;
+            selectedKey = rows.get(selectedRow).size() - 1;
+        }
+        selectedKey++;
+        rows.get(selectedRow).add(selectedKey, key);
+        saveExtraKeyRows(rows);
+    }
+
+    private List<List<Object>> extraKeyRows() throws JSONException {
+        JSONArray array = new JSONArray(prefs.extra_keys_config.get());
+        List<List<Object>> rows = new ArrayList<>();
+        for (int rowIndex = 0; rowIndex < array.length(); rowIndex++) {
+            JSONArray row = array.getJSONArray(rowIndex);
+            List<Object> keys = new ArrayList<>();
+            for (int keyIndex = 0; keyIndex < row.length(); keyIndex++)
+                keys.add(row.get(keyIndex));
+            rows.add(keys);
+        }
+        return rows;
+    }
+
+    private void saveExtraKeyRows(List<List<Object>> rows) {
+        JSONArray array = new JSONArray();
+        for (List<Object> row : rows)
+            array.put(new JSONArray(row));
+        put("extra_keys_config", array.toString());
+    }
+
+    private static String keyLabel(Object key) {
+        if (!(key instanceof JSONObject))
+            return String.valueOf(key);
+        JSONObject object = (JSONObject) key;
+        Object popup = object.opt("popup");
+        String label = object.optString("display", object.optString("key"));
+        return popup == null ? label : label + " · " + (popup instanceof JSONObject ? ((JSONObject) popup).optString("key") : popup);
     }
 
     private void renderShortcuts() {

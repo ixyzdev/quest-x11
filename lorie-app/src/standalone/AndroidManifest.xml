@@ -23,6 +23,12 @@
             android:name="com.termux.x11.QxPreferencesActivity"
             android:allowEmbedded="true" />
         <activity
+            android:name="com.termux.x11.QxDisplaysActivity"
+            android:allowEmbedded="true" />
+        <activity
+            android:name="com.termux.x11.ControllerButtonsActivity"
+            android:allowEmbedded="true" />
+        <activity
             android:name="com.termux.x11.app.ImmersiveActivity"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:launchMode="singleTask"
@@ -31,6 +37,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="com.oculus.intent.category.VR" />
+                <category android:name="com.oculus.intent.category.VR_HOME_LAUNCHER" />
             </intent-filter>
         </activity>
     </application>
