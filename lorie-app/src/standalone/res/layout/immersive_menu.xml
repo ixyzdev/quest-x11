@@ -27,14 +27,10 @@
             style="@style/Qx.Switch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:checked="true"
             android:clickable="false"
             android:focusable="false" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/desktop_window_button"
-        style="@style/Qx.ImmersiveRow"
-        android:text="@string/immersive_open_desktop_window" />
 
     <TextView
         android:id="@+id/controller_buttons_button"
