@@ -37,6 +37,7 @@ import com.meta.spatial.vr.VRFeature
 import com.termux.x11.LorieApp
 import com.termux.x11.MainActivity
 import com.termux.x11.input.ControllerButtons
+import com.termux.x11.utils.SceneExtraKeys
 import java.util.function.Consumer
 
 class ImmersiveActivity : AppSystemActivity() {
@@ -44,6 +45,8 @@ class ImmersiveActivity : AppSystemActivity() {
     private var menu: Entity? = null
     private var skybox: Entity? = null
     private var menuVisible = false
+    private var extraKeys: Entity? = null
+    private var extraKeysVisible = false
     private var settingsPanel: Entity? = null
     private var settingsComponent: ComponentName? = null
     private var settingsTaskId: Int? = null
@@ -74,6 +77,7 @@ class ImmersiveActivity : AppSystemActivity() {
         super.onCreate(savedInstanceState)
         application.registerActivityLifecycleCallbacks(panelLifecycle)
         (application as LorieApp).sceneWindowOpener = Consumer { openWindow(it) }
+        (application as LorieApp).sceneExtraKeysVisibility = Consumer { showExtraKeys(it) }
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
         systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
             ControllerButtons.pressImmersive(applicationContext, button, down)
@@ -102,6 +106,17 @@ class ImmersiveActivity : AppSystemActivity() {
                 rootView.findViewById<View>(R.id.controller_buttons_button)
                     ?.setOnClickListener { openControllerButtons() }
             },
+        ),
+        LayoutXMLPanelRegistration(
+            R.id.extra_keys_panel,
+            layoutIdCreator = { _ -> com.termux.x11.R.layout.lorie_view_terminal_toolbar_extra_keys },
+            settingsCreator = { _ ->
+                UIPanelSettings(
+                    shape = QuadShapeOptions(width = 1.2f, height = 0.12f),
+                    display = DpDisplayOptions(width = 1280f, height = 128f),
+                )
+            },
+            panelSetupWithRootView = { rootView, _, _ -> SceneExtraKeys.bind(rootView) },
         ),
     )
 
@@ -136,6 +151,14 @@ class ImmersiveActivity : AppSystemActivity() {
                 Visible(false),
             ),
         )
+        extraKeys = Entity.create(
+            listOf(
+                Panel(R.id.extra_keys_panel),
+                Transform(Pose(Vector3(0f, 0.5f, 1.2f))),
+                Grabbable(),
+                Visible(extraKeysVisible),
+            ),
+        )
         systemManager.registerSystem(ViewerReadySystem(::placeInFrontOf))
     }
 
@@ -147,6 +170,7 @@ class ImmersiveActivity : AppSystemActivity() {
 
     override fun onDestroy() {
         (application as LorieApp).sceneWindowOpener = null
+        (application as LorieApp).sceneExtraKeysVisibility = null
         application.unregisterActivityLifecycleCallbacks(panelLifecycle)
         super.onDestroy()
     }
@@ -196,6 +220,8 @@ class ImmersiveActivity : AppSystemActivity() {
         }
         val menuPosition = viewerFacing.t + viewerFacing.forward() * 1.0f + Vector3(0f, -0.5f, 0f)
         menu?.setComponent(Transform(Pose(menuPosition, viewerFacing.q)))
+        val extraKeysPosition = viewerFacing.t + viewerFacing.forward() * 1.2f + Vector3(0f, -0.8f, 0f)
+        extraKeys?.setComponent(Transform(Pose(extraKeysPosition, viewerFacing.q)))
     }
 
     private fun showRoom(roomVisible: Boolean) {
@@ -206,6 +232,11 @@ class ImmersiveActivity : AppSystemActivity() {
     private fun toggleMenu() {
         menuVisible = !menuVisible
         menu?.setComponent(Visible(menuVisible))
+    }
+
+    private fun showExtraKeys(visible: Boolean) {
+        extraKeysVisible = visible
+        extraKeys?.setComponent(Visible(visible))
     }
 
     private fun openControllerButtons() {
