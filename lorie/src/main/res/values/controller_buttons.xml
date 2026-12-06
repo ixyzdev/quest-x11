@@ -81,6 +81,66 @@
     <string name="controller_buttons_fires_back">The action is pressed with the button and released with it. Holding it does not repeat.</string>
     <string name="controller_buttons_fires_stick">Fires about 4 times a second while you hold the stick</string>
 
+    <string name="controller_buttons_selected_none_xr">Tap a button to choose what it does. In the immersive scene each button is read on its own.</string>
+    <string name="controller_buttons_selected_xr"><![CDATA[<b><font color="#ECECEE">%s</font></b> is selected. Only this button does it.]]></string>
+    <string name="controller_buttons_selected_stick_xr"><![CDATA[<b><font color="#ECECEE">%s</font></b> is selected. Up, down, left, right and press are separate inputs. Pick one in the list.]]></string>
+    <string name="controller_buttons_reason_menu_xr"><![CDATA[<b><font color="#ECECEE">Menu</font></b> opens the immersive menu.]]></string>
+    <string name="controller_buttons_sent_left">Left controller</string>
+    <string name="controller_buttons_sent_right">Right controller</string>
+    <string name="controller_buttons_sent_by_left">Read on the left controller</string>
+    <string name="controller_buttons_sent_by_right">Read on the right controller</string>
+    <string name="controller_buttons_will_do_xr">It will do</string>
+    <string name="controller_buttons_note_xr">In the immersive scene quest-x11 reads each button on its own, so only this one does it.</string>
+    <string name="controller_buttons_ignored_xr">%s is ignored</string>
+    <string-array name="controller_buttons_xr_input_names">
+        <item>Y</item>
+        <item>X</item>
+        <item>Left stick up</item>
+        <item>Left stick down</item>
+        <item>Left stick left</item>
+        <item>Left stick right</item>
+        <item>Left stick press</item>
+        <item>B</item>
+        <item>A</item>
+        <item>Right stick up</item>
+        <item>Right stick down</item>
+        <item>Right stick left</item>
+        <item>Right stick right</item>
+        <item>Right stick press</item>
+    </string-array>
+    <string-array name="controller_buttons_xr_input_defaults">
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+        <item>nothing</item>
+    </string-array>
+    <string-array name="controller_buttons_xr_input_default_subs">
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+        <item>quest-x11 does nothing with it</item>
+    </string-array>
+
     <string name="controller_buttons_group_basics">Basics</string>
     <string name="controller_buttons_group_mouse">Mouse</string>
     <string name="controller_buttons_group_shortcuts">Shortcuts</string>
