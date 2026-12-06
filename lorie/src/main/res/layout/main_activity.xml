@@ -25,104 +25,29 @@
             android:visibility="visible"
             android:layout_gravity="center" />
 
-        <LinearLayout
+        <include
             android:id="@+id/stub"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@android:color/black"
-            android:gravity="center_horizontal|center_vertical"
-            android:orientation="vertical"
-            android:visibility="visible">
-
-            <ImageView
-                android:id="@+id/x11_image"
-                android:layout_width="130dp"
-                android:layout_height="130dp"
-                android:scaleType="fitCenter"
-                app:srcCompat="@drawable/ic_x11_icon"
-                android:contentDescription="X Logo"
-                tools:ignore="HardcodedText" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="20dp" />
-
-            <TextView
-                android:id="@+id/textView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal|center_vertical"
-                android:text="@string/not_connected"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="20dp" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <ImageButton
-                    android:id="@+id/preferences_button"
-                    style="@style/Widget.AppCompat.Button"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:padding="12dp"
-                    android:src="@drawable/ic_extra_key_settings"
-                    android:tint="?attr/colorControlNormal"
-                    android:contentDescription="@string/preferences_button_text" />
-
-                <Space
-                    android:layout_width="4dp"
-                    android:layout_height="wrap_content" />
-
-                <ImageButton
-                    android:id="@+id/displays_button"
-                    style="@style/Widget.AppCompat.Button"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:padding="12dp"
-                    android:src="@drawable/lorie_ic_displays"
-                    android:tint="?attr/colorControlNormal"
-                    android:contentDescription="@string/displays_button_text" />
-
-                <Space
-                    android:layout_width="4dp"
-                    android:layout_height="wrap_content" />
-
-                <ImageButton
-                    android:id="@+id/help_button"
-                    style="@style/Widget.AppCompat.Button"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:padding="12dp"
-                    android:src="@drawable/lorie_ic_help"
-                    android:tint="?attr/colorControlNormal"
-                    android:contentDescription="@string/help_button_text" />
-
-                <Space
-                    android:layout_width="4dp"
-                    android:layout_height="wrap_content" />
-
-                <ImageButton
-                    android:id="@+id/exit_button"
-                    style="@style/Widget.AppCompat.Button"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:padding="12dp"
-                    android:src="@drawable/lorie_ic_exit"
-                    android:tint="?attr/colorControlNormal"
-                    android:contentDescription="@string/exit_button_text" />
-            </LinearLayout>
-        </LinearLayout>
+            layout="@layout/not_connected" />
 
 
     </FrameLayout>
+
+    <TextView
+        android:id="@+id/display_label"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="16dp"
+        android:background="@drawable/qx_chip"
+        android:clickable="false"
+        android:drawablePadding="8dp"
+        android:focusable="false"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/qx_text"
+        android:textSize="15sp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/mouse_helper_visibility"
@@ -133,20 +58,8 @@
 
         <Button
             android:id="@+id/button_visibility"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:minWidth="44dip"
-            android:minHeight="22dip"
-            android:padding="0px"
-            android:paddingStart="0px"
-            android:paddingLeft="0px"
-            android:paddingTop="0px"
-            android:paddingEnd="0px"
-            android:paddingRight="0px"
-            android:paddingBottom="0px"
-            android:text="X"
-            android:textSize="8sp"
-            tools:ignore="HardcodedText,PxUsage,SmallSp" />
+            style="@style/Qx.OverlayKey"
+            android:text="@string/qx_stylus_toggle" />
 
         <LinearLayout
             android:id="@+id/mouse_helper_secondary_layer"
@@ -156,54 +69,18 @@
 
             <Button
                 android:id="@+id/button_left_click"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:minWidth="44dip"
-                android:minHeight="22dip"
-                android:padding="0px"
-                android:paddingStart="0px"
-                android:paddingLeft="0px"
-                android:paddingTop="0px"
-                android:paddingEnd="0px"
-                android:paddingRight="0px"
-                android:paddingBottom="0px"
-                android:text="L"
-                android:textSize="8sp"
-                tools:ignore="HardcodedText,PxUsage,SmallSp" />
+                style="@style/Qx.OverlayKey"
+                android:text="@string/qx_stylus_left" />
 
             <Button
                 android:id="@+id/button_middle_click"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:minWidth="44dip"
-                android:minHeight="22dip"
-                android:padding="0px"
-                android:paddingStart="0px"
-                android:paddingLeft="0px"
-                android:paddingTop="0px"
-                android:paddingEnd="0px"
-                android:paddingRight="0px"
-                android:paddingBottom="0px"
-                android:text="M"
-                android:textSize="8sp"
-                tools:ignore="HardcodedText,PxUsage,SmallSp" />
+                style="@style/Qx.OverlayKey"
+                android:text="@string/qx_stylus_middle" />
 
             <Button
                 android:id="@+id/button_right_click"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:minWidth="44dip"
-                android:minHeight="22dip"
-                android:padding="0px"
-                android:paddingStart="0px"
-                android:paddingLeft="0px"
-                android:paddingTop="0px"
-                android:paddingEnd="0px"
-                android:paddingRight="0px"
-                android:paddingBottom="0px"
-                android:text="R"
-                android:textSize="8sp"
-                tools:ignore="HardcodedText,PxUsage,SmallSp" />
+                style="@style/Qx.OverlayKey"
+                android:text="@string/qx_stylus_right" />
         </LinearLayout>
     </LinearLayout>
 
@@ -211,90 +88,60 @@
         android:id="@+id/mouse_buttons"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/qx_mouse_dock"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:alpha="0.7"
+        android:padding="8dp"
         android:translationX="0px"
         android:translationY="0px">
+
+        <ImageButton
+            android:id="@+id/mouse_buttons_position"
+            android:layout_width="48dp"
+            android:layout_height="32dp"
+            android:background="@drawable/qx_quiet_round_button"
+            android:contentDescription="@string/qx_mouse_move"
+            android:scaleType="center"
+            android:src="@drawable/ic_qx_grip" />
 
         <LinearLayout
             android:id="@+id/mouse_buttons_secondary_layer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
             tools:visibility="visible">
 
             <Button
                 android:id="@+id/mouse_button_left_click"
-                android:layout_width="96dp"
-                android:layout_height="48dp"
-                android:minWidth="48dp"
-                android:minHeight="48dp"
-                android:padding="0px"
-                android:paddingStart="0px"
-                android:paddingLeft="0px"
-                android:paddingTop="0px"
-                android:paddingEnd="0px"
-                android:paddingRight="0px"
-                android:paddingBottom="0px"
-                android:text="L"
-                android:textColor="@android:color/black"
-                android:background="@drawable/mouse_buttons"
-                android:textSize="8sp"
-                tools:ignore="HardcodedText,PxUsage,SmallSp" />
+                style="@style/Qx.MouseButton"
+                android:contentDescription="@string/qx_mouse_left_description"
+                android:text="@string/qx_mouse_left" />
 
             <Button
                 android:id="@+id/mouse_button_middle_click"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:minWidth="48dp"
-                android:minHeight="48dp"
-                android:padding="0px"
-                android:paddingStart="0px"
-                android:paddingLeft="0px"
-                android:paddingTop="0px"
-                android:paddingEnd="0px"
-                android:paddingRight="0px"
-                android:paddingBottom="0px"
-                android:text="M"
-                android:textColor="@android:color/black"
-                android:background="@drawable/mouse_buttons"
-                android:textSize="8sp"
-                tools:ignore="HardcodedText,PxUsage,SmallSp" />
+                style="@style/Qx.MouseButton"
+                android:contentDescription="@string/qx_mouse_middle_description"
+                android:text="@string/qx_mouse_middle" />
 
             <Button
                 android:id="@+id/mouse_button_right_click"
-                android:layout_width="96dp"
-                android:layout_height="48dp"
-                android:minWidth="48dp"
-                android:minHeight="48dp"
-                android:padding="0px"
-                android:paddingStart="0px"
-                android:paddingLeft="0px"
-                android:paddingTop="0px"
-                android:paddingEnd="0px"
-                android:paddingRight="0px"
-                android:paddingBottom="0px"
-                android:text="R"
-                android:textColor="@android:color/black"
-                android:background="@drawable/mouse_buttons"
-                android:textSize="8sp"
-                tools:ignore="HardcodedText,PxUsage,SmallSp" />
+                style="@style/Qx.MouseButton"
+                android:contentDescription="@string/qx_mouse_right_description"
+                android:text="@string/qx_mouse_right" />
         </LinearLayout>
 
         <ImageButton
-            android:id="@+id/mouse_buttons_position"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:minWidth="40dp"
-            android:minHeight="40dp"
-            android:adjustViewBounds="true"
-            android:padding="2dp"
-            android:scaleType="fitCenter"
-            android:src="@android:drawable/ic_menu_mylocation"
-            android:contentDescription="MOVE"
-            android:layout_gravity="center"
-            android:background="@drawable/mouse_buttons"
-            tools:ignore="HardcodedText,PxUsage,SmallSp" />
+            android:id="@+id/mouse_buttons_close"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/qx_quiet_round_button"
+            android:contentDescription="@string/qx_mouse_hide"
+            android:scaleType="center"
+            android:src="@drawable/ic_qx_close"
+            android:tint="@color/qx_text_2" />
     </LinearLayout>
 
     <androidx.viewpager.widget.ViewPager
@@ -302,25 +149,40 @@
         android:visibility="gone"
         android:pointerIcon="arrow"
         android:layout_width="match_parent"
-        android:layout_height="37.5dp"
-        android:background="@android:color/black"
+        android:layout_height="64dp"
+        android:background="@color/qx_bg"
         android:layoutDirection="ltr"
         android:layout_gravity="bottom|center"/>
 
-    <TextView
+    <LinearLayout
         android:id="@+id/no_server_signal"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="44dp"
         android:layout_gravity="bottom|center_horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="10dp"
-        android:background="@drawable/no_server_signal_background"
+        android:background="@drawable/qx_overlay_pill"
         android:clickable="false"
         android:focusable="false"
-        android:text="@string/no_server_signal"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        android:visibility="gone" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="10dp"
+            android:indeterminate="true"
+            android:indeterminateDrawable="@drawable/qx_spinner"
+            android:indeterminateDuration="1000" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/qx_server_stalled"
+            android:textColor="@color/qx_text"
+            android:textSize="15sp" />
+    </LinearLayout>
 
     <View
         android:id="@+id/activity_termux_bottom_space_view"

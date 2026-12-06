@@ -41,6 +41,7 @@ import java.util.Objects;
 import java.util.Set;
 
 public class ControllerButtonsActivity extends AppCompatActivity {
+    public static final String EXTRA_IMMERSIVE = "immersive";
     private static final long WAIT_MS = 10000;
     private static final long TICK_MS = 100;
     private static final float MINIATURE = 130f / 300f;
@@ -62,6 +63,8 @@ public class ControllerButtonsActivity extends AppCompatActivity {
     private final Set<String> modifiers = new HashSet<>();
     private Screen screen;
     private String selection = ControllerLayout.BACK;
+    private boolean immersive;
+    private boolean runningImmersive;
     private CharSequence reason;
     private String key;
     private long deadline;
@@ -72,7 +75,8 @@ public class ControllerButtonsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        showOverview();
+        runningImmersive = getIntent().getBooleanExtra(EXTRA_IMMERSIVE, false);
+        showMode(runningImmersive);
     }
 
     @Override
@@ -146,12 +150,20 @@ public class ControllerButtonsActivity extends AppCompatActivity {
         return true;
     }
 
+    private void showMode(boolean immersive) {
+        this.immersive = immersive;
+        selection = immersive ? null : ControllerLayout.BACK;
+        reason = null;
+        showOverview();
+    }
+
     private void showOverview() {
         stopWaiting();
         screen = Screen.OVERVIEW;
         setContentView(R.layout.controller_buttons_overview);
         onClick(R.id.controller_buttons_close, v -> finish());
-        onClick(R.id.controller_buttons_immersive, v -> comingSoon());
+        onClick(R.id.controller_buttons_2d, v -> showMode(false));
+        onClick(R.id.controller_buttons_immersive, v -> showMode(true));
         onClick(R.id.controller_buttons_presets, v -> comingSoon());
         onClick(R.id.controller_buttons_test, v -> showTest());
         onClick(R.id.controller_buttons_diagnostics, v -> showDiagnostics());
@@ -170,7 +182,11 @@ public class ControllerButtonsActivity extends AppCompatActivity {
 
         setText(R.id.controller_buttons_diagnostics, getString(ControllerButtons.isRecording(this)
                 ? R.string.controller_buttons_diagnostics_on : R.string.controller_buttons_diagnostics_off));
-        setText(R.id.controller_buttons_input_count, getString(R.string.controller_buttons_input_count, ControllerLayout.INPUTS.length));
+        setText(R.id.controller_buttons_input_count, getString(R.string.controller_buttons_input_count, inputs().length));
+        paintSegment(findViewById(R.id.controller_buttons_2d), !immersive, !runningImmersive);
+        paintSegment(findViewById(R.id.controller_buttons_immersive), immersive, runningImmersive);
+        findViewById(R.id.controller_buttons_test).setVisibility(immersive ? View.GONE : View.VISIBLE);
+        findViewById(R.id.controller_buttons_legend_shared).setVisibility(immersive ? View.GONE : View.VISIBLE);
         paintOverview();
     }
 
@@ -185,7 +201,20 @@ public class ControllerButtonsActivity extends AppCompatActivity {
         paintRows();
     }
 
+    private void paintSegment(TextView segment, boolean active, boolean running) {
+        segment.setBackgroundResource(active ? R.drawable.controller_buttons_segment_active : R.drawable.controller_buttons_pill_quiet);
+        segment.setTextColor(getColor(active ? R.color.controller_buttons_bg : R.color.controller_buttons_text_2));
+        segment.setCompoundDrawablesRelativeWithIntrinsicBounds(running ? R.drawable.controller_buttons_dot_running : 0, 0, 0, 0);
+        segment.setCompoundDrawableTintList(null);
+    }
+
     private CharSequence selectionText() {
+        if (immersive && selection == null)
+            return getString(R.string.controller_buttons_selected_none_xr);
+        if (immersive && ControllerLayout.isStickGroup(selection))
+            return html(getString(R.string.controller_buttons_selected_stick_xr, buttonName(selection)));
+        if (immersive)
+            return html(getString(R.string.controller_buttons_selected_xr, inputName(selection)));
         if (selection.equals(ControllerLayout.STICK))
             return html(getString(R.string.controller_buttons_selected_sticks));
         if (ControllerLayout.isStick(selection))
@@ -195,19 +224,20 @@ public class ControllerButtonsActivity extends AppCompatActivity {
 
     private void pressButton(View view) {
         String button = (String) view.getTag();
-        String input = ControllerLayout.input(button);
+        String input = inputOf(button);
         reason = null;
-        if (input.equals(ControllerLayout.BACK)) {
+        if (ControllerLayout.isStickGroup(input))
+            selection = input;
+        else if (ControllerLayout.isMappable(input)) {
             selection = input;
             showPicker();
             return;
-        }
-        if (input.equals(ControllerLayout.STICK))
-            selection = input;
-        else if (input.equals(ControllerLayout.TOUCH))
+        } else if (input.equals(ControllerLayout.TOUCH))
             reason = html(getString(R.string.controller_buttons_reason_click, button));
+        else if (button.equals("Menu"))
+            reason = html(getString(immersive ? R.string.controller_buttons_reason_menu_xr : R.string.controller_buttons_reason_menu));
         else
-            reason = html(getString(button.equals("Menu") ? R.string.controller_buttons_reason_menu : R.string.controller_buttons_reason_meta));
+            reason = html(getString(R.string.controller_buttons_reason_meta));
         paintOverview();
     }
 
@@ -216,11 +246,11 @@ public class ControllerButtonsActivity extends AppCompatActivity {
             View button = drawing.findViewById(DRAWN_BUTTONS[i]);
             if (button == null)
                 continue;
-            String input = ControllerLayout.input((String) button.getTag());
+            String input = inputOf((String) button.getTag());
             boolean shared = reason == null && ControllerLayout.sends(input, selection);
             button.setSelected(shared);
             if (BADGES[i] != 0)
-                drawing.findViewById(BADGES[i]).setVisibility(shared ? View.VISIBLE : View.INVISIBLE);
+                drawing.findViewById(BADGES[i]).setVisibility(shared && !immersive ? View.VISIBLE : View.INVISIBLE);
             if (ControllerLayout.isMappable(input))
                 paintMappable(button, isMapped(input));
         }
@@ -235,25 +265,38 @@ public class ControllerButtonsActivity extends AppCompatActivity {
     }
 
     private boolean isMapped(String input) {
-        if (!input.equals(ControllerLayout.STICK))
-            return ControllerButtons.action(this, input) != null;
-        for (String each : ControllerLayout.INPUTS)
-            if (ControllerLayout.isStick(each) && ControllerButtons.action(this, each) != null)
+        for (String each : inputs())
+            if (ControllerLayout.sends(input, each) && ControllerButtons.action(this, each) != null)
                 return true;
         return false;
+    }
+
+    private String inputOf(String button) {
+        return immersive ? ControllerLayout.xrInput(button) : ControllerLayout.input(button);
+    }
+
+    private String[] inputs() {
+        return immersive ? ControllerLayout.XR_INPUTS : ControllerLayout.INPUTS;
+    }
+
+    private int index(String input) {
+        return Arrays.asList(inputs()).indexOf(input);
+    }
+
+    private String[] strings(int twoDimensional, int immersiveArray) {
+        return getResources().getStringArray(immersive ? immersiveArray : twoDimensional);
     }
 
     private void paintRows() {
         LinearLayout rows = findViewById(R.id.controller_buttons_rows);
         rows.removeAllViews();
-        String[] names = getResources().getStringArray(R.array.controller_buttons_input_names);
-        String[] defaults = getResources().getStringArray(R.array.controller_buttons_input_defaults);
-        for (int i = 0; i < ControllerLayout.INPUTS.length; i++) {
-            String input = ControllerLayout.INPUTS[i];
+        String[] names = strings(R.array.controller_buttons_input_names, R.array.controller_buttons_xr_input_names);
+        String[] defaults = strings(R.array.controller_buttons_input_defaults, R.array.controller_buttons_xr_input_defaults);
+        for (int i = 0; i < inputs().length; i++) {
+            String input = inputs()[i];
             View row = getLayoutInflater().inflate(R.layout.controller_buttons_row, rows, false);
             ((TextView) row.findViewById(R.id.controller_buttons_row_name)).setText(names[i]);
-            ((TextView) row.findViewById(R.id.controller_buttons_row_sources)).setText(input.equals(ControllerLayout.BACK)
-                    ? R.string.controller_buttons_sent_back : R.string.controller_buttons_sent_stick);
+            ((TextView) row.findViewById(R.id.controller_buttons_row_sources)).setText(sourcesOf(input));
             TextView value = row.findViewById(R.id.controller_buttons_row_action);
             String action = ControllerButtons.action(this, input);
             if (action == null)
@@ -274,6 +317,12 @@ public class ControllerButtonsActivity extends AppCompatActivity {
             });
             rows.addView(row);
         }
+    }
+
+    private int sourcesOf(String input) {
+        if (immersive)
+            return ControllerLayout.isLeft(input) ? R.string.controller_buttons_sent_left : R.string.controller_buttons_sent_right;
+        return input.equals(ControllerLayout.BACK) ? R.string.controller_buttons_sent_back : R.string.controller_buttons_sent_stick;
     }
 
     private void confirmReset() {
@@ -301,10 +350,14 @@ public class ControllerButtonsActivity extends AppCompatActivity {
         onClick(R.id.controller_buttons_use_combination, v -> choose(ControllerActions.KEYS + ControllerActions.normalize(combination())));
 
         setText(R.id.controller_buttons_title, inputName(selection));
-        setText(R.id.controller_buttons_subtitle, getString(back ? R.string.controller_buttons_sent_by_back : R.string.controller_buttons_sent_by_stick));
-        setText(R.id.controller_buttons_will_do, getString(back ? R.string.controller_buttons_will_do_back : R.string.controller_buttons_will_do_stick));
-        setText(R.id.controller_buttons_note, getString(back ? R.string.controller_buttons_note_back : R.string.controller_buttons_note_stick));
-        setText(R.id.controller_buttons_fires, getString(back ? R.string.controller_buttons_fires_back : R.string.controller_buttons_fires_stick));
+        boolean repeats = immersive ? ControllerLayout.repeats(selection) : !back;
+        setText(R.id.controller_buttons_subtitle, getString(immersive ? sentBy(selection)
+                : back ? R.string.controller_buttons_sent_by_back : R.string.controller_buttons_sent_by_stick));
+        setText(R.id.controller_buttons_will_do, getString(immersive ? R.string.controller_buttons_will_do_xr
+                : back ? R.string.controller_buttons_will_do_back : R.string.controller_buttons_will_do_stick));
+        setText(R.id.controller_buttons_note, getString(immersive ? R.string.controller_buttons_note_xr
+                : back ? R.string.controller_buttons_note_back : R.string.controller_buttons_note_stick));
+        setText(R.id.controller_buttons_fires, getString(repeats ? R.string.controller_buttons_fires_stick : R.string.controller_buttons_fires_back));
         TextView error = findViewById(R.id.controller_buttons_typed_error);
         icon(error, R.drawable.ic_controller_error, 18, error.getTextColors());
         miniature(findViewById(R.id.controller_buttons_left_drawing));
@@ -318,6 +371,10 @@ public class ControllerButtonsActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable text) { paintCombination(); }
         });
         paintPicker();
+    }
+
+    private int sentBy(String input) {
+        return ControllerLayout.isLeft(input) ? R.string.controller_buttons_sent_by_left : R.string.controller_buttons_sent_by_right;
     }
 
     private void miniature(View drawing) {
@@ -340,12 +397,14 @@ public class ControllerButtonsActivity extends AppCompatActivity {
     private void buildGroups(boolean back) {
         Resources resources = getResources();
         LinearLayout groups = findViewById(R.id.controller_buttons_groups);
-        int index = ControllerLayout.index(selection);
+        int index = index(selection);
         cards.clear();
-        String ignored = back ? getString(R.string.controller_buttons_ignored_back)
+        String ignored = immersive ? getString(R.string.controller_buttons_ignored_xr, inputName(selection))
+                : back ? getString(R.string.controller_buttons_ignored_back)
                 : getString(R.string.controller_buttons_ignored_stick, inputName(selection));
         group(groups, getString(R.string.controller_buttons_group_basics), Arrays.asList(
-                card(groups, null, getString(R.string.controller_buttons_default), resources.getStringArray(R.array.controller_buttons_input_default_subs)[index]),
+                card(groups, null, getString(R.string.controller_buttons_default),
+                        strings(R.array.controller_buttons_input_default_subs, R.array.controller_buttons_xr_input_default_subs)[index]),
                 card(groups, ControllerActions.IGNORE, getString(R.string.controller_buttons_do_nothing), ignored)));
 
         String[] actions = resources.getStringArray(R.array.controller_buttons_actions);
@@ -616,14 +675,18 @@ public class ControllerButtonsActivity extends AppCompatActivity {
     }
 
     private String inputName(String input) {
-        return getResources().getStringArray(R.array.controller_buttons_input_names)[ControllerLayout.index(input)];
+        return strings(R.array.controller_buttons_input_names, R.array.controller_buttons_xr_input_names)[index(input)];
+    }
+
+    private String buttonName(String input) {
+        return getString(ControllerLayout.isLeft(input) ? R.string.controller_buttons_left_stick : R.string.controller_buttons_right_stick);
     }
 
     private String actionLabel(String input, boolean summary) {
         String action = ControllerButtons.action(this, input);
         if (action != null)
             return ControllerActions.label(getResources(), action);
-        String fallback = getResources().getStringArray(R.array.controller_buttons_input_defaults)[ControllerLayout.index(input)];
+        String fallback = strings(R.array.controller_buttons_input_defaults, R.array.controller_buttons_xr_input_defaults)[index(input)];
         return summary ? getString(R.string.controller_buttons_default_value, fallback) : fallback;
     }
 
