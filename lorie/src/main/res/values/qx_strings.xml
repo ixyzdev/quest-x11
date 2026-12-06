@@ -8,6 +8,15 @@
     <string name="qx_waiting_step_3">Come back here. Nothing else to do.</string>
     <string name="qx_open_termux">Open Termux</string>
     <string name="qx_termux_missing">Termux is not installed</string>
+    <string name="qx_start_desktop">Start the desktop</string>
+    <string name="qx_starting_desktop">Starting…</string>
+    <string name="qx_starting_desktop_status">Termux is starting the desktop. It appears here when it connects.</string>
+    <string name="qx_start_on_open">Start it every time the app opens</string>
+    <string name="qx_share_over_vnc">Share it over VNC too</string>
+    <string name="qx_run_command_denied">Allow quest-x11 to run commands in Termux, then press Start the desktop again</string>
+    <string name="qx_allow_external_apps">Termux blocks commands from other apps. Tap here to copy the fix and open Termux, paste it there, then press Start the desktop again.</string>
+    <string name="qx_fix_copied">Copied. Paste it in Termux and press Enter.</string>
+    <string name="qx_start_failed">The desktop did not start (%1$s)</string>
     <string name="qx_server_stalled">X server is not responding · waiting</string>
     <string name="qx_mouse_left">Left</string>
     <string name="qx_mouse_middle">Mid</string>
@@ -83,4 +92,18 @@
     <string name="qx_pref_classic_summary">The classic list with every option</string>
     <string name="qx_pref_permission_denied">Permission denied</string>
     <string name="qx_pref_permission_secure_settings">The app needs WRITE_SECURE_SETTINGS to turn on the accessibility service by itself. Grant it once from a computer:\n\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="qx_displays_title">Displays</string>
+    <string name="qx_display_connected">Connected</string>
+    <string name="qx_display_waiting">Waiting for the desktop</string>
+    <string name="qx_display_connected_elsewhere">Connected · open in another window</string>
+    <string name="qx_display_open_elsewhere">Open in another window</string>
+    <string name="qx_display_running">Running, no window yet</string>
+    <string name="qx_display_rename">Rename</string>
+    <string name="qx_display_rename_title">Display name</string>
+    <string name="qx_display_this_window">This window</string>
+    <string name="qx_display_bring_to_front">Bring to front</string>
+    <string name="qx_display_open_window">Open window</string>
+    <string name="qx_display_color">Color of %1$s</string>
+    <string name="qx_display_corner_label">Corner label</string>
+    <string name="qx_display_corner_label_summary">Show the display name in a corner when several windows are open</string>
 </resources>

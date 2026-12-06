@@ -12,6 +12,7 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
+import com.termux.x11.LorieApp;
 import com.termux.x11.LoriePreferences;
 import com.termux.x11.MainActivity;
 
@@ -57,6 +58,7 @@ public class ControllerButtons {
     private static final ArrayDeque<String> log = new ArrayDeque<>();
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static Runnable logListener;
+    private static final Map<String, Runnable> repeating = new HashMap<>();
 
     private final MainActivity activity;
     private final Map<String, Long> lastScroll = new HashMap<>();
@@ -74,7 +76,7 @@ public class ControllerButtons {
             return false;
 
         if (event.getRepeatCount() == 0 && event.getAction() != KeyEvent.ACTION_MULTIPLE)
-            perform(action, event.getAction() == KeyEvent.ACTION_DOWN);
+            perform(activity, action, event.getAction() == KeyEvent.ACTION_DOWN);
         return true;
     }
 
@@ -91,13 +93,48 @@ public class ControllerButtons {
         long now = SystemClock.uptimeMillis();
         Long previous = lastScroll.put(input, now);
         if (previous == null || now - previous > SCROLL_GAP_MS) {
-            perform(mapped, true);
-            perform(mapped, false);
+            perform(activity, mapped, true);
+            perform(activity, mapped, false);
         }
         return true;
     }
 
-    private void perform(String action, boolean down) {
+    public static void pressImmersive(Context context, String button, boolean down) {
+        mainHandler.post(() -> dispatchImmersive(context, ControllerLayout.XR + button, down));
+    }
+
+    private static void dispatchImmersive(Context context, String input, boolean down) {
+        if (isRecording(context))
+            record(input + (down ? " down" : " up"));
+
+        Runnable repeat = repeating.remove(input);
+        if (repeat != null)
+            mainHandler.removeCallbacks(repeat);
+
+        String action = action(context, input);
+        MainActivity activity = MainActivity.getFocusedOrAnyInstance();
+        if (action == null || activity == null || !activity.getLorieView().connected())
+            return;
+
+        if (!ControllerLayout.repeats(input)) {
+            perform(activity, action, down);
+            return;
+        }
+        if (!down)
+            return;
+        Runnable fire = new Runnable() {
+            @Override
+            public void run() {
+                perform(activity, action, true);
+                perform(activity, action, false);
+                mainHandler.postDelayed(this, SCROLL_GAP_MS);
+            }
+        };
+        repeating.put(input, fire);
+        fire.run();
+    }
+
+    private static void perform(MainActivity activity, String action, boolean down) {
         if (action.startsWith("keys:")) {
             List<Integer> keys = keyCodes(action.substring(5));
             if (keys == null)
@@ -113,7 +150,7 @@ public class ControllerButtons {
             switch (action) {
                 case "app:toggle soft keyboard": activity.toggleKeyboardVisibility(); break;
                 case "app:toggle additional key bar": activity.toggleExtraKeys(); break;
-                case "app:open preferences": activity.startActivity(new Intent(activity, LoriePreferences.class) {{ setAction(Intent.ACTION_MAIN); }}); break;
+                case "app:open preferences": LorieApp.openWindow(activity, new Intent(activity, LoriePreferences.class) {{ setAction(Intent.ACTION_MAIN); }}); break;
                 case "app:toggle fullscreen": activity.prefs.fullscreen.put(!activity.prefs.fullscreen.get()); break;
             }
         }
