@@ -8,6 +8,15 @@
     <string name="qx_waiting_step_3">Come back here. Nothing else to do.</string>
     <string name="qx_open_termux">Open Termux</string>
     <string name="qx_termux_missing">Termux is not installed</string>
+    <string name="qx_start_desktop">Start the desktop</string>
+    <string name="qx_starting_desktop">Starting…</string>
+    <string name="qx_starting_desktop_status">Termux is starting the desktop. It appears here when it connects.</string>
+    <string name="qx_start_on_open">Start it every time the app opens</string>
+    <string name="qx_share_over_vnc">Share it over VNC too</string>
+    <string name="qx_run_command_denied">Allow quest-x11 to run commands in Termux, then press Start the desktop again</string>
+    <string name="qx_allow_external_apps">Termux blocks commands from other apps. Tap here to copy the fix and open Termux, paste it there, then press Start the desktop again.</string>
+    <string name="qx_fix_copied">Copied. Paste it in Termux and press Enter.</string>
+    <string name="qx_start_failed">The desktop did not start (%1$s)</string>
     <string name="qx_server_stalled">X server is not responding · waiting</string>
     <string name="qx_mouse_left">Left</string>
     <string name="qx_mouse_middle">Mid</string>

@@ -73,6 +73,7 @@ import com.termux.x11.input.InputStub;
 import com.termux.x11.input.TouchInputHandler;
 import com.termux.x11.utils.ImeHeightProvider;
 import com.termux.x11.utils.KeyInterceptor;
+import com.termux.x11.utils.SceneExtraKeys;
 import com.termux.x11.utils.TermuxX11ExtraKeys;
 import com.termux.x11.utils.X11ToolbarViewPager;
 
@@ -144,6 +145,7 @@ public class MainActivity extends AppCompatActivity {
     // "-tag <tag>" windows register here, keyed by tag ("" for the default window). Weakly
     // held so a window that dies without deregistering isn't pinned in memory.
     private static final Map<String, WeakReference<MainActivity>> instances = new HashMap<>();
+    private static WeakReference<MainActivity> lastFocused = new WeakReference<>(null);
     private String tag = "";
     private boolean redirected;
 
@@ -151,7 +153,7 @@ public class MainActivity extends AppCompatActivity {
     private String relaunchAsTaggedIfNeeded(Intent intent, boolean finishSelf) {
         // Tag comes from the launch Intent's data: either the host of a "termux-x11-window://<tag>"
         // URI, or a bare schemeless value ("-d <tag>") used as the tag directly.
-        String tag = tagOf(intent);
+        String tag = LorieApp.tagOf(intent);
 
         if (tag.isEmpty() || this instanceof MainActivityTagged)
             return tag;
@@ -162,10 +164,16 @@ public class MainActivity extends AppCompatActivity {
         return null;
     }
 
-    private static String tagOf(Intent intent) {
-        Uri docData = intent.getData();
-        return docData != null && docData.getHost() != null ? docData.getHost()
-                : docData != null && docData.getScheme() == null ? docData.toString() : "";
+    private boolean openImmersiveScene(Intent intent) {
+        Intent immersiveScene = new Intent(Intent.ACTION_MAIN)
+                .setData(intent.getData())
+                .setClassName(this, "com.termux.x11.app.ImmersiveActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (immersiveScene.resolveActivity(getPackageManager()) == null)
+            return false;
+        startActivity(immersiveScene);
+        finishAndRemoveTask();
+        return true;
     }
 
     public String getTag() {
@@ -203,8 +211,12 @@ public class MainActivity extends AppCompatActivity {
     void startTaggedActivity(Intent intent) {
         intent.setClass(this, MainActivityTagged.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (app.sceneWindowOpener != null) {
+            app.sceneWindowOpener.accept(intent);
+            return;
+        }
         // Horizon OS replaces the focused panel with a new one unless it is launched adjacent.
-        if (getInstance(tagOf(intent)) == null)
+        if (getInstance(LorieApp.tagOf(intent)) == null)
             intent.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
         startActivity(intent, freeformActivityOptions());
     }
@@ -221,6 +233,9 @@ public class MainActivity extends AppCompatActivity {
         MainActivity focused = getFocusedInstance();
         if (focused != null)
             return focused;
+        MainActivity last = lastFocused.get();
+        if (last != null && !last.isFinishing())
+            return last;
         for (WeakReference<MainActivity> ref : instances.values()) {
             MainActivity a = ref.get();
             if (a != null)
@@ -284,6 +299,11 @@ public class MainActivity extends AppCompatActivity {
 
         app = (LorieApp) getApplication();
 
+        if (!isScenePanel() && openImmersiveScene(getIntent())) {
+            redirected = true;
+            return;
+        }
+
         String parsedTag = relaunchAsTaggedIfNeeded(getIntent(), true);
         if (parsedTag == null) {
             redirected = true;
@@ -306,10 +326,10 @@ public class MainActivity extends AppCompatActivity {
         applyWindowSettings();
 
         frm = findViewById(R.id.frame);
-        findViewById(R.id.preferences_button).setOnClickListener((l) -> startActivity(new Intent(this, LoriePreferences.class) {{ setAction(Intent.ACTION_MAIN); }}));
+        findViewById(R.id.preferences_button).setOnClickListener((l) -> LorieApp.openWindow(this, new Intent(this, LoriePreferences.class) {{ setAction(Intent.ACTION_MAIN); }}));
         findViewById(R.id.help_button).setOnClickListener((l) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/termux/termux-x11/blob/master/README.md#running-graphical-applications"))));
         findViewById(R.id.exit_button).setOnClickListener((l) -> finish());
-        findViewById(R.id.displays_button).setOnClickListener((l) -> startActivity(new Intent(this, QxDisplaysActivity.class).putExtra(QxDisplaysActivity.EXTRA_TAG, tag)));
+        findViewById(R.id.displays_button).setOnClickListener((l) -> LorieApp.openWindow(this, new Intent(this, QxDisplaysActivity.class).putExtra(QxDisplaysActivity.EXTRA_TAG, tag)));
 
         LorieView lorieView = findViewById(R.id.lorieView);
         View lorieParent = (View) lorieView.getParent();
@@ -784,6 +804,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (mExtraKeys != null)
             mExtraKeys.reload();
+        SceneExtraKeys.reload();
         setTerminalToolbarView();
 
         lorieView.triggerCallback();
@@ -880,6 +901,11 @@ public class MainActivity extends AppCompatActivity {
         ViewGroup parent = (ViewGroup) pager.getParent();
 
         boolean showNow = !isInPictureInPictureMode && getLorieView().connected() && prefs.showAdditionalKbd.get() && prefs.additionalKbdVisible.get();
+        if (isScenePanel()) {
+            if (app.sceneExtraKeysVisibility != null)
+                app.sceneExtraKeysVisibility.accept(showNow);
+            showNow = false;
+        }
 
         pager.setVisibility(showNow ? View.VISIBLE : View.INVISIBLE);
 
@@ -1000,7 +1026,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void toggleExtraKeys() {
-        toggleExtraKeys(getTerminalToolbarViewPager().getVisibility() != View.VISIBLE, true);
+        boolean visible = isScenePanel() ? prefs.additionalKbdVisible.get() : getTerminalToolbarViewPager().getVisibility() == View.VISIBLE;
+        toggleExtraKeys(!visible, true);
+    }
+
+    private boolean isScenePanel() {
+        return getIntent().getBooleanExtra(LorieApp.EXTRA_SCENE_PANEL, false);
     }
 
     public boolean handleKey(KeyEvent e) {
@@ -1034,6 +1065,9 @@ public class MainActivity extends AppCompatActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         KeyInterceptor.recheck();
+
+        if (hasFocus)
+            lastFocused = new WeakReference<>(this);
 
         if (!hasFocus && mInputHandler != null)
             mInputHandler.releaseHeldPointerButtons();
