@@ -48,6 +48,7 @@ public class LorieApp extends Application {
     private Notification baseNotification;
     public static final String EXTRA_SCENE_PANEL = "scenePanel";
     public Consumer<Intent> sceneWindowOpener;
+    public Consumer<Boolean> sceneExtraKeysVisibility;
 
     public static void openWindow(Activity activity, Intent intent) {
         Consumer<Intent> sceneWindowOpener = ((LorieApp) activity.getApplication()).sceneWindowOpener;

@@ -73,6 +73,7 @@ import com.termux.x11.input.InputStub;
 import com.termux.x11.input.TouchInputHandler;
 import com.termux.x11.utils.ImeHeightProvider;
 import com.termux.x11.utils.KeyInterceptor;
+import com.termux.x11.utils.SceneExtraKeys;
 import com.termux.x11.utils.TermuxX11ExtraKeys;
 import com.termux.x11.utils.X11ToolbarViewPager;
 
@@ -144,6 +145,7 @@ public class MainActivity extends AppCompatActivity {
     // "-tag <tag>" windows register here, keyed by tag ("" for the default window). Weakly
     // held so a window that dies without deregistering isn't pinned in memory.
     private static final Map<String, WeakReference<MainActivity>> instances = new HashMap<>();
+    private static WeakReference<MainActivity> lastFocused = new WeakReference<>(null);
     private String tag = "";
     private boolean redirected;
 
@@ -231,6 +233,9 @@ public class MainActivity extends AppCompatActivity {
         MainActivity focused = getFocusedInstance();
         if (focused != null)
             return focused;
+        MainActivity last = lastFocused.get();
+        if (last != null && !last.isFinishing())
+            return last;
         for (WeakReference<MainActivity> ref : instances.values()) {
             MainActivity a = ref.get();
             if (a != null)
@@ -294,7 +299,7 @@ public class MainActivity extends AppCompatActivity {
 
         app = (LorieApp) getApplication();
 
-        if (!getIntent().getBooleanExtra(LorieApp.EXTRA_SCENE_PANEL, false) && openImmersiveScene(getIntent())) {
+        if (!isScenePanel() && openImmersiveScene(getIntent())) {
             redirected = true;
             return;
         }
@@ -799,6 +804,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (mExtraKeys != null)
             mExtraKeys.reload();
+        SceneExtraKeys.reload();
         setTerminalToolbarView();
 
         lorieView.triggerCallback();
@@ -895,6 +901,11 @@ public class MainActivity extends AppCompatActivity {
         ViewGroup parent = (ViewGroup) pager.getParent();
 
         boolean showNow = !isInPictureInPictureMode && getLorieView().connected() && prefs.showAdditionalKbd.get() && prefs.additionalKbdVisible.get();
+        if (isScenePanel()) {
+            if (app.sceneExtraKeysVisibility != null)
+                app.sceneExtraKeysVisibility.accept(showNow);
+            showNow = false;
+        }
 
         pager.setVisibility(showNow ? View.VISIBLE : View.INVISIBLE);
 
@@ -1015,7 +1026,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void toggleExtraKeys() {
-        toggleExtraKeys(getTerminalToolbarViewPager().getVisibility() != View.VISIBLE, true);
+        boolean visible = isScenePanel() ? prefs.additionalKbdVisible.get() : getTerminalToolbarViewPager().getVisibility() == View.VISIBLE;
+        toggleExtraKeys(!visible, true);
+    }
+
+    private boolean isScenePanel() {
+        return getIntent().getBooleanExtra(LorieApp.EXTRA_SCENE_PANEL, false);
     }
 
     public boolean handleKey(KeyEvent e) {
@@ -1049,6 +1065,9 @@ public class MainActivity extends AppCompatActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         KeyInterceptor.recheck();
+
+        if (hasFocus)
+            lastFocused = new WeakReference<>(this);
 
         if (!hasFocus && mInputHandler != null)
             mInputHandler.releaseHeldPointerButtons();
