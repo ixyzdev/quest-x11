@@ -222,14 +222,14 @@ public class QxDisplaysActivity extends AppCompatActivity {
 
     private void open(String tag) {
         if (tag.isEmpty()) {
-            startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            LorieApp.openWindow(this, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } else {
             MainActivity host = MainActivity.getFocusedOrAnyInstance();
             Intent intent = new Intent().setData(Uri.parse(tag));
             if (host != null)
                 host.startTaggedActivity(intent);
             else
-                startActivity(intent.setClass(this, MainActivity.MainActivityTagged.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                LorieApp.openWindow(this, intent.setClass(this, MainActivity.MainActivityTagged.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
         finish();
     }
