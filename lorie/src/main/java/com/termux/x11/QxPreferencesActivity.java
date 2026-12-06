@@ -101,7 +101,9 @@ public class QxPreferencesActivity extends AppCompatActivity {
         content = findViewById(R.id.qx_preferences_content);
         findViewById(R.id.qx_preferences_back).setOnClickListener(view -> finish());
         View immersive = findViewById(R.id.qx_preferences_immersive);
-        immersive.setVisibility(immersiveDesktopIntent().resolveActivity(getPackageManager()) != null ? View.VISIBLE : View.GONE);
+        boolean immersiveAvailable = immersiveDesktopIntent().resolveActivity(getPackageManager()) != null;
+        boolean insideImmersiveScene = ((LorieApp) getApplication()).sceneWindowOpener != null;
+        immersive.setVisibility(immersiveAvailable && !insideImmersiveScene ? View.VISIBLE : View.GONE);
         immersive.setOnClickListener(view -> openImmersiveDesktop());
 
         ScrollView scroll = findViewById(R.id.qx_preferences_scroll);
