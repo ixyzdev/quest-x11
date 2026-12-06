@@ -5,6 +5,7 @@ import static com.termux.x11.CmdEntryPoint.ACTION_START;
 import static com.termux.x11.LoriePreferences.ACTION_PREFERENCES_CHANGED;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Application;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -13,6 +14,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Build.VERSION_CODES;
@@ -33,6 +35,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 
 public class LorieApp extends Application {
     public static final int NOTIFICATION_ID = 7892;
@@ -43,6 +46,23 @@ public class LorieApp extends Application {
     public final Map<String, IBinder> pendingConnections = new HashMap<>();
 
     private Notification baseNotification;
+    public static final String EXTRA_SCENE_PANEL = "scenePanel";
+    public Consumer<Intent> sceneWindowOpener;
+    public Consumer<Boolean> sceneExtraKeysVisibility;
+
+    public static void openWindow(Activity activity, Intent intent) {
+        Consumer<Intent> sceneWindowOpener = ((LorieApp) activity.getApplication()).sceneWindowOpener;
+        if (sceneWindowOpener != null)
+            sceneWindowOpener.accept(intent);
+        else
+            activity.startActivity(intent);
+    }
+
+    public static String tagOf(Intent intent) {
+        Uri docData = intent.getData();
+        return docData != null && docData.getHost() != null ? docData.getHost()
+                : docData != null && docData.getScheme() == null ? docData.toString() : "";
+    }
 
     /** Tags of every "-tag" X server this process knows about, with or without a window open. */
     public Set<String> getDisplayTags() {

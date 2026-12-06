@@ -1,6 +1,8 @@
 package com.termux.x11.app
 
-import android.app.PendingIntent
+import android.app.Activity
+import android.app.Application
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -15,8 +17,8 @@ import com.meta.spatial.core.Vector3
 import com.meta.spatial.isdk.IsdkPanelResize
 import com.meta.spatial.isdk.ResizeMode
 import com.meta.spatial.runtime.ReferenceSpace
-import com.meta.spatial.toolkit.ActivityPanelRegistration
 import com.meta.spatial.toolkit.AppSystemActivity
+import com.meta.spatial.toolkit.AvatarSystem
 import com.meta.spatial.toolkit.DpDisplayOptions
 import com.meta.spatial.toolkit.Grabbable
 import com.meta.spatial.toolkit.IntentPanelRegistration
@@ -30,29 +32,63 @@ import com.meta.spatial.toolkit.QuadShapeOptions
 import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.Visible
+import com.meta.spatial.vr.LocomotionSystem
 import com.meta.spatial.vr.VRFeature
-import com.termux.x11.ControllerButtonsActivity
 import com.termux.x11.LorieApp
 import com.termux.x11.MainActivity
+import com.termux.x11.input.ControllerButtons
+import com.termux.x11.utils.SceneExtraKeys
+import java.util.function.Consumer
 
 class ImmersiveActivity : AppSystemActivity() {
-    private val desktops = mutableListOf<Entity>()
+    private val desktops = linkedMapOf<String, Entity>()
     private var menu: Entity? = null
     private var skybox: Entity? = null
     private var menuVisible = false
+    private var extraKeys: Entity? = null
+    private var extraKeysVisible = false
+    private var settingsPanel: Entity? = null
+    private var settingsComponent: ComponentName? = null
+    private var settingsTaskId: Int? = null
+    private val settingsActivities = mutableListOf<Activity>()
+    private val panelLifecycle = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+            if (settingsTaskId == null && activity.componentName == settingsComponent) settingsTaskId = activity.taskId
+            if (activity.taskId == settingsTaskId) settingsActivities += activity
+        }
+
+        override fun onActivityDestroyed(activity: Activity) {
+            if (settingsActivities.remove(activity) && settingsActivities.isEmpty()) closeSettings()
+            if (activity.isFinishing && activity.componentName.className == TAGGED_DESKTOP) {
+                desktops.remove(LorieApp.tagOf(activity.intent))?.destroy()
+            }
+        }
+
+        override fun onActivityStarted(activity: Activity) {}
+        override fun onActivityResumed(activity: Activity) {}
+        override fun onActivityPaused(activity: Activity) {}
+        override fun onActivityStopped(activity: Activity) {}
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+    }
 
     override fun registerFeatures(): List<SpatialFeature> = listOf(VRFeature(this))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        application.registerActivityLifecycleCallbacks(panelLifecycle)
+        (application as LorieApp).sceneWindowOpener = Consumer { openWindow(it) }
+        (application as LorieApp).sceneExtraKeysVisibility = Consumer { showExtraKeys(it) }
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
+        systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
+            ControllerButtons.pressImmersive(applicationContext, button, down)
+        })
     }
 
     override fun registerPanels(): List<PanelRegistration> = listOf(
-        ActivityPanelRegistration(
+        IntentPanelRegistration(
             R.id.desktop_panel,
-            classIdCreator = { MainActivity::class.java },
-            settingsCreator = { desktopPanelSettings() },
+            { Intent(this, MainActivity::class.java).putExtra(LorieApp.EXTRA_SCENE_PANEL, true) },
+            { desktopPanelSettings() },
         ),
         LayoutXMLPanelRegistration(
             R.id.menu_panel,
@@ -67,11 +103,20 @@ class ImmersiveActivity : AppSystemActivity() {
                 val roomSwitch = rootView.findViewById<CompoundButton>(R.id.passthrough_switch)
                 roomSwitch?.setOnCheckedChangeListener { _, checked -> showRoom(checked) }
                 rootView.findViewById<View>(R.id.room_row)?.setOnClickListener { roomSwitch?.toggle() }
-                rootView.findViewById<View>(R.id.desktop_window_button)
-                    ?.setOnClickListener { openInHome(MainActivity::class.java) }
                 rootView.findViewById<View>(R.id.controller_buttons_button)
-                    ?.setOnClickListener { openInHome(ControllerButtonsActivity::class.java) }
+                    ?.setOnClickListener { openControllerButtons() }
             },
+        ),
+        LayoutXMLPanelRegistration(
+            R.id.extra_keys_panel,
+            layoutIdCreator = { _ -> com.termux.x11.R.layout.lorie_view_terminal_toolbar_extra_keys },
+            settingsCreator = { _ ->
+                UIPanelSettings(
+                    shape = QuadShapeOptions(width = 1.2f, height = 0.12f),
+                    display = DpDisplayOptions(width = 1280f, height = 128f),
+                )
+            },
+            panelSetupWithRootView = { rootView, _, _ -> SceneExtraKeys.bind(rootView) },
         ),
     )
 
@@ -88,17 +133,15 @@ class ImmersiveActivity : AppSystemActivity() {
                 Transform(Pose()),
             ),
         )
-        desktops += createDesktop(R.id.desktop_panel)
-        for (tag in (application as LorieApp).displayTags) {
-            val panelId = View.generateViewId()
-            registerPanel(
-                IntentPanelRegistration(
-                    panelId,
-                    { Intent().setClassName(this, "com.termux.x11.MainActivity\$MainActivityTagged").setData(Uri.parse(tag)) },
-                    { desktopPanelSettings() },
-                ),
-            )
-            desktops += createDesktop(panelId)
+        showRoom(true)
+        systemManager.tryFindSystem<LocomotionSystem>()?.enableLocomotion(false)
+        systemManager.tryFindSystem<AvatarSystem>()?.apply {
+            setShowHands(false)
+            setShowControllers(false)
+        }
+        desktops[""] = createDesktop(R.id.desktop_panel)
+        for (tag in (application as LorieApp).displayTags + LorieApp.tagOf(intent) - "") {
+            desktops[tag] = createDesktop(registerDesktopPanel(tag))
         }
         menu = Entity.create(
             listOf(
@@ -108,13 +151,55 @@ class ImmersiveActivity : AppSystemActivity() {
                 Visible(false),
             ),
         )
+        extraKeys = Entity.create(
+            listOf(
+                Panel(R.id.extra_keys_panel),
+                Transform(Pose(Vector3(0f, 0.5f, 1.2f))),
+                Grabbable(),
+                Visible(extraKeysVisible),
+            ),
+        )
         systemManager.registerSystem(ViewerReadySystem(::placeInFrontOf))
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (desktops.isNotEmpty()) openDesktop(LorieApp.tagOf(intent))
+    }
+
+    override fun onDestroy() {
+        (application as LorieApp).sceneWindowOpener = null
+        (application as LorieApp).sceneExtraKeysVisibility = null
+        application.unregisterActivityLifecycleCallbacks(panelLifecycle)
+        super.onDestroy()
     }
 
     private fun desktopPanelSettings() = UIPanelSettings(
         shape = QuadShapeOptions(width = 1.6f, height = 0.96f),
         display = DpDisplayOptions(width = 1280f, height = 768f),
     )
+
+    private fun registerDesktopPanel(tag: String): Int {
+        val panelId = View.generateViewId()
+        registerPanel(
+            IntentPanelRegistration(
+                panelId,
+                { Intent().setClassName(this, TAGGED_DESKTOP).setData(Uri.parse(tag)).putExtra(LorieApp.EXTRA_SCENE_PANEL, true) },
+                { desktopPanelSettings() },
+            ),
+        )
+        return panelId
+    }
+
+    private fun openDesktop(tag: String) {
+        if (tag.isEmpty() || tag in desktops) return
+        val viewerFacing = scene.getViewerPose().removePitchAndRoll()
+        val desktopPosition = viewerFacing.t + viewerFacing.forward() * 1.3f
+        desktops[tag] = createDesktop(registerDesktopPanel(tag)).apply {
+            setComponent(Transform(Pose(desktopPosition, viewerFacing.q)))
+        }
+    }
 
     private fun createDesktop(panelId: Int) = Entity.create(
         listOf(
@@ -127,7 +212,7 @@ class ImmersiveActivity : AppSystemActivity() {
 
     private fun placeInFrontOf(viewerPose: Pose) {
         val viewerFacing = viewerPose.removePitchAndRoll()
-        desktops.forEachIndexed { index, desktop ->
+        desktops.values.forEachIndexed { index, desktop ->
             val yaw = (index - (desktops.size - 1) / 2f) * 60f
             val desktopFacing = Pose(viewerFacing.t, viewerFacing.q * Quaternion(0f, yaw, 0f))
             val desktopPosition = desktopFacing.t + desktopFacing.forward() * 1.5f
@@ -135,6 +220,8 @@ class ImmersiveActivity : AppSystemActivity() {
         }
         val menuPosition = viewerFacing.t + viewerFacing.forward() * 1.0f + Vector3(0f, -0.5f, 0f)
         menu?.setComponent(Transform(Pose(menuPosition, viewerFacing.q)))
+        val extraKeysPosition = viewerFacing.t + viewerFacing.forward() * 1.2f + Vector3(0f, -0.8f, 0f)
+        extraKeys?.setComponent(Transform(Pose(extraKeysPosition, viewerFacing.q)))
     }
 
     private fun showRoom(roomVisible: Boolean) {
@@ -147,22 +234,59 @@ class ImmersiveActivity : AppSystemActivity() {
         menu?.setComponent(Visible(menuVisible))
     }
 
-    private fun openInHome(activityClass: Class<*>) {
-        val windowIntent = Intent(this, activityClass).apply {
-            action = Intent.ACTION_MAIN
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun showExtraKeys(visible: Boolean) {
+        extraKeysVisible = visible
+        extraKeys?.setComponent(Visible(visible))
+    }
+
+    private fun openControllerButtons() {
+        openSettings(Intent().setClassName(this, "com.termux.x11.ControllerButtonsActivity").putExtra("immersive", true))
+    }
+
+    private fun openWindow(intent: Intent) {
+        when (intent.component?.className) {
+            MainActivity::class.java.name -> Unit
+            TAGGED_DESKTOP -> openDesktop(LorieApp.tagOf(intent))
+            else -> openSettings(intent)
         }
-        val pendingWindow = PendingIntent.getActivity(
-            this,
-            0,
-            windowIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    }
+
+    private fun openSettings(intent: Intent) {
+        closeSettings()
+        settingsComponent = intent.component
+        val panelId = View.generateViewId()
+        registerPanel(
+            IntentPanelRegistration(
+                panelId,
+                { intent },
+                {
+                    UIPanelSettings(
+                        shape = QuadShapeOptions(width = 1.0f, height = 0.625f),
+                        display = DpDisplayOptions(width = 1024f, height = 640f),
+                    )
+                },
+            ),
         )
-        val homeIntent = Intent(Intent.ACTION_MAIN)
-            .addCategory(Intent.CATEGORY_HOME)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            .putExtra("extra_launch_in_home_pending_intent", pendingWindow)
-        startActivity(homeIntent)
-        finishAndRemoveTask()
+        val viewerFacing = scene.getViewerPose().removePitchAndRoll()
+        val settingsPosition = viewerFacing.t + viewerFacing.forward() * 1.1f
+        settingsPanel = Entity.create(
+            listOf(
+                Panel(panelId),
+                Transform(Pose(settingsPosition, viewerFacing.q)),
+                Grabbable(),
+            ),
+        )
+    }
+
+    private fun closeSettings() {
+        settingsPanel?.destroy()
+        settingsPanel = null
+        settingsComponent = null
+        settingsTaskId = null
+        settingsActivities.clear()
+    }
+
+    private companion object {
+        const val TAGGED_DESKTOP = "com.termux.x11.MainActivity\$MainActivityTagged"
     }
 }
