@@ -307,6 +307,19 @@ public class TouchInputHandler {
                 && (event.getToolType(event.getActionIndex()) == MotionEvent.TOOL_TYPE_FINGER);
     }
 
+    private boolean isXrPointerEvent(MotionEvent event) {
+        int toolType = event.getToolType(event.getActionIndex());
+        if (!mXrPointerMode || toolType == MotionEvent.TOOL_TYPE_STYLUS || toolType == MotionEvent.TOOL_TYPE_ERASER
+                || (event.getSource() & InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE)
+            return false;
+        InputDevice device = event.getDevice();
+        if (device == null || device.isVirtual())
+            return true;
+        return toolType == MotionEvent.TOOL_TYPE_FINGER
+                && (event.getSource() & InputDevice.SOURCE_TOUCHPAD) != InputDevice.SOURCE_TOUCHPAD
+                && !isDexEvent(event);
+    }
+
     private void sendScrollEvent(MotionEvent event) {
         float factor = mInjector.invertScrolling ? 100 : -100;
         mInjector.sendMouseWheelEvent(factor * event.getAxisValue(MotionEvent.AXIS_HSCROLL), factor * event.getAxisValue(MotionEvent.AXIS_VSCROLL));
@@ -326,7 +339,8 @@ public class TouchInputHandler {
 
         // Regular touchpads and Dex touchpad (in captured mode) send events as finger too,
         // but they should be handled as touchscreens with trackpad mode.
-        if (mTouchpadHandler != null && ((event.getToolType(event.getActionIndex()) == MotionEvent.TOOL_TYPE_FINGER &&
+        boolean xrPointerEvent = isXrPointerEvent(event);
+        if (!xrPointerEvent && mTouchpadHandler != null && ((event.getToolType(event.getActionIndex()) == MotionEvent.TOOL_TYPE_FINGER &&
                 (event.getSource() & InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD) || isDexEvent(event)))
             return mTouchpadHandler.handleTouchEvent(view0, view, event);
 
@@ -349,6 +363,9 @@ public class TouchInputHandler {
         if (event.getAction() == MotionEvent.ACTION_UP)
             setCapturingEnabled(true);
 
+        if (xrPointerEvent)
+            return mXrPointerListener.onTouch(event);
+
         if (event.getToolType(event.getActionIndex()) == MotionEvent.TOOL_TYPE_STYLUS
                 || event.getToolType(event.getActionIndex()) == MotionEvent.TOOL_TYPE_ERASER)
             return mStylusListener.onTouch(event);
@@ -362,9 +379,6 @@ public class TouchInputHandler {
             // Dex touchpad (in non-captured mode) sends events as finger, but it should be considered as a mouse.
             if (isDexEvent(event) && mDexListener.onTouch(view, event))
                 return true;
-
-            if (mXrPointerMode)
-                return mXrPointerListener.onTouch(event);
 
             // Give the underlying input strategy a chance to observe the current motion event before
             // passing it to the gesture detectors.  This allows the input strategy to react to the
