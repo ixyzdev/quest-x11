@@ -83,6 +83,7 @@ import java.util.regex.PatternSyntaxException;
 @SuppressWarnings("deprecation")
 public class LoriePreferences extends AppCompatActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
     static final String ACTION_PREFERENCES_CHANGED = "com.termux.x11.ACTION_PREFERENCES_CHANGED";
+    static final String EXTRA_CLASSIC = "com.termux.x11.EXTRA_CLASSIC";
     private Prefs prefs;
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
@@ -128,6 +129,11 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
     protected void onCreate(Bundle savedInstanceState) {
         prefs = ((LorieApp) getApplication()).getPrefs(this);
         super.onCreate(savedInstanceState);
+        if (!getIntent().getBooleanExtra(EXTRA_CLASSIC, false)) {
+            startActivity(new Intent(this, QxPreferencesActivity.class).setAction(getIntent().getAction()));
+            finish();
+            return;
+        }
         getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new LoriePreferenceFragment(null)).commit();
 
         ActionBar actionBar = getSupportActionBar();
@@ -311,7 +317,9 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
 
             with("showAdditionalKbd", p -> p.setLayoutResource(R.layout.preference));
             with("version", p -> p.setSummary(BuildConfig.VERSION_NAME));
-            with("immersiveDesktop", p -> p.setVisible(immersiveDesktopIntent().resolveActivity(requireContext().getPackageManager()) != null));
+            boolean immersiveAvailable = immersiveDesktopIntent().resolveActivity(requireContext().getPackageManager()) != null;
+            boolean insideImmersiveScene = ((LorieApp) requireActivity().getApplication()).sceneWindowOpener != null;
+            with("immersiveDesktop", p -> p.setVisible(immersiveAvailable && !insideImmersiveScene));
 
             setSummary("displayStretch", R.string.lorie_pref_summary_requiresExactOrCustom);
             setSummary("adjustResolution", R.string.lorie_pref_summary_requiresExactOrCustom);
