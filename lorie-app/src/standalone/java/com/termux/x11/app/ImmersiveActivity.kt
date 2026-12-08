@@ -36,6 +36,7 @@ import com.meta.spatial.vr.LocomotionSystem
 import com.meta.spatial.vr.VRFeature
 import com.termux.x11.LorieApp
 import com.termux.x11.MainActivity
+import com.termux.x11.QxDesktopStarter
 import com.termux.x11.input.ControllerButtons
 import com.termux.x11.utils.SceneExtraKeys
 import java.util.function.Consumer
@@ -45,6 +46,8 @@ class ImmersiveActivity : AppSystemActivity() {
     private var menu: Entity? = null
     private var skybox: Entity? = null
     private var menuVisible = false
+    private var menuRows: View? = null
+    private var shutDownConfirmation: View? = null
     private var extraKeys: Entity? = null
     private var extraKeysVisible = false
     private var settingsPanel: Entity? = null
@@ -105,6 +108,11 @@ class ImmersiveActivity : AppSystemActivity() {
                 rootView.findViewById<View>(R.id.room_row)?.setOnClickListener { roomSwitch?.toggle() }
                 rootView.findViewById<View>(R.id.controller_buttons_button)
                     ?.setOnClickListener { openControllerButtons() }
+                menuRows = rootView.findViewById(R.id.menu_rows)
+                shutDownConfirmation = rootView.findViewById(R.id.shut_down_confirmation)
+                rootView.findViewById<View>(R.id.shut_down_button)?.setOnClickListener { confirmShutDown(true) }
+                rootView.findViewById<View>(R.id.shut_down_cancel)?.setOnClickListener { confirmShutDown(false) }
+                rootView.findViewById<View>(R.id.shut_down_confirm)?.setOnClickListener { shutDownEverything() }
             },
         ),
         LayoutXMLPanelRegistration(
@@ -232,6 +240,16 @@ class ImmersiveActivity : AppSystemActivity() {
     private fun toggleMenu() {
         menuVisible = !menuVisible
         menu?.setComponent(Visible(menuVisible))
+        runOnUiThread { confirmShutDown(false) }
+    }
+
+    private fun confirmShutDown(confirming: Boolean) {
+        menuRows?.visibility = if (confirming) View.GONE else View.VISIBLE
+        shutDownConfirmation?.visibility = if (confirming) View.VISIBLE else View.GONE
+    }
+
+    private fun shutDownEverything() {
+        if (QxDesktopStarter.stopEverything(this)) finishAndRemoveTask()
     }
 
     private fun showExtraKeys(visible: Boolean) {
