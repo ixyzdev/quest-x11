@@ -330,6 +330,8 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.help_button).setOnClickListener((l) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/termux/termux-x11/blob/master/README.md#running-graphical-applications"))));
         findViewById(R.id.exit_button).setOnClickListener((l) -> finish());
         findViewById(R.id.displays_button).setOnClickListener((l) -> LorieApp.openWindow(this, new Intent(this, QxDisplaysActivity.class).putExtra(QxDisplaysActivity.EXTRA_TAG, tag)));
+        if (isScenePanel())
+            findViewById(R.id.not_connected_actions).setVisibility(View.GONE);
 
         LorieView lorieView = findViewById(R.id.lorieView);
         View lorieParent = (View) lorieView.getParent();
