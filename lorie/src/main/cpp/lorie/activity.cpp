@@ -471,10 +471,6 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, __unused void *reserved) {
                 auto* r = (LorieViewResources*) ptr;
                 sendEvent(r, .sync = { .t = EVENT_SYNC, .serial = (uint32_t) serial });
             }},
-            {"sendSceneFrame", "(J)V", (void *) +[](__unused JNIEnv *env, __unused jobject thiz, jlong ptr) {
-                auto* r = (LorieViewResources*) ptr;
-                sendEvent(r, .type = EVENT_SCENE_FRAME);
-            }},
             {"setFiltering", "(JI)V", (void *) +[](__unused JNIEnv* env, __unused jobject self, jlong ptr, jint filtering) {
                 auto* r = (LorieViewResources*) ptr;
                 if (!r || r->destroyed) return;
@@ -577,6 +573,10 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, __unused void *reserved) {
                                   (jint) r->state->cursor.yhot, (jint) r->state->cursor.width, (jint) r->state->cursor.height };
                 env->SetIntArrayRegion(out, 0, 6, values);
                 return true;
+            }},
+            {"sendSceneFrame", "(J)V", (void *) +[](__unused JNIEnv *env, __unused jobject thiz, jlong ptr) {
+                auto* r = (LorieViewResources*) ptr;
+                sendEvent(r, .type = EVENT_SCENE_FRAME);
             }},
     };
     vm->AttachCurrentThread(&env, nullptr);
