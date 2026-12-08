@@ -99,6 +99,7 @@ class ImmersiveActivity : AppSystemActivity() {
         (application as LorieApp).sceneSurfaceRequest =
             LorieApp.SceneSurfaceRequest { tag, width, height -> showDesktopSurface(tag, width, height) }
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
+        systemManager.registerSystem(SceneFrameSystem())
         systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
             ControllerButtons.pressImmersive(applicationContext, button, down)
         })

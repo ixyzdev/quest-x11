@@ -464,6 +464,10 @@ void handleLorieEvents(int fd, __unused int ready, __unused void *ignored) {
                 lorieWakeServer();
                 break;
             }
+            case EVENT_SCENE_FRAME: {
+                lorieSceneFrame();
+                break;
+            }
         }
 
         int n;

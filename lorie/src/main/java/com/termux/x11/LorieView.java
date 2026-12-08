@@ -51,6 +51,7 @@ import com.termux.x11.input.InputStub;
 import com.termux.x11.utils.SamsungDexUtils;
 
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.regex.PatternSyntaxException;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -344,6 +345,7 @@ public class LorieView extends FrameLayout implements InputStub {
     private final HoleSurfaceView cursorView = new HoleSurfaceView(getContext());
     private final int[] cursorState = new int[6];
     private Surface externalSurface;
+    private static final Set<LorieView> externalSurfaceViews = new CopyOnWriteArraySet<>();
     private final Choreographer.FrameCallback cursorPlacer = new Choreographer.FrameCallback() {
         @Override public void doFrame(long frameTimeNanos) {
             placeCursor();
@@ -418,6 +420,7 @@ public class LorieView extends FrameLayout implements InputStub {
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         Choreographer.getInstance().removeFrameCallback(cursorPlacer);
+        externalSurfaceViews.remove(this);
         nativeDestroy(mNativeContext);
         mNativeContext = 0;
     }
@@ -445,7 +448,16 @@ public class LorieView extends FrameLayout implements InputStub {
 
     public void setExternalSurface(Surface surface) {
         externalSurface = surface;
+        if (surface != null)
+            externalSurfaceViews.add(this);
+        else
+            externalSurfaceViews.remove(this);
         sendSurface();
+    }
+
+    public static void sendSceneFrame() {
+        for (LorieView view : externalSurfaceViews)
+            view.sendSceneFrame(view.mNativeContext);
     }
 
     private void placeCursor() {
@@ -844,6 +856,7 @@ public class LorieView extends FrameLayout implements InputStub {
     @FastNative private native long getCursorPosition(long ptr);
     @FastNative private native boolean getCursorState(long ptr, int[] state);
     @FastNative private native void sendSync(long ptr, int serial);
+    @FastNative private native void sendSceneFrame(long ptr);
 
     // Public API stays free of the native pointer; it's threaded through to an overload below.
     public void connect(int fd) { connect(mNativeContext, fd); }

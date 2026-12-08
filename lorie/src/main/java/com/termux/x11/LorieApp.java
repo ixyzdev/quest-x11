@@ -58,6 +58,10 @@ public class LorieApp extends Application {
         void request(String tag, int width, int height);
     }
 
+    public static void sceneFrame() {
+        LorieView.sendSceneFrame();
+    }
+
     public static void showOnSceneSurface(String tag, Surface surface) {
         Log.d("LorieApp", "Scene surface ready for \"" + tag + "\": " + surface);
         MainActivity desktop = MainActivity.getInstance(tag);
