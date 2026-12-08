@@ -2,4 +2,5 @@
     <item name="desktop_panel" type="id" />
     <item name="menu_panel" type="id" />
     <item name="extra_keys_panel" type="id" />
+    <item name="keyboard_panel" type="id" />
 </resources>

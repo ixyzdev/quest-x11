@@ -63,6 +63,7 @@ public class QxPreferencesActivity extends AppCompatActivity {
     private static final int[] SCALES = {50, 75, 100, 125, 150, 200};
     private static final int[] POINTER_SPEEDS = {50, 100, 150, 200, 300};
     private static final int[] OPACITIES = {50, 70, 85, 100};
+    private static final int[] GRIP_SCROLL_SPEEDS = {100, 200, 300, 400};
     private static final String[] SHORTCUT_KEYS = {
             "backButtonAction", "volumeUpAction", "volumeDownAction", "mediaKeysAction", "swipeUpAction",
             "swipeDownAction", "notificationTapAction", "notificationButton0Action", "notificationButton1Action",
@@ -220,6 +221,13 @@ public class QxPreferencesActivity extends AppCompatActivity {
                 () -> put("displayFilteringMode", smooth ? "nearest" : "bilinear"));
         switchRow(screen, "PIP");
 
+        LinearLayout refreshRate = panel(R.string.lorie_pref_displayRefreshRate);
+        String[] rates = prefs.displayRefreshRate.getValues();
+        String[] hertz = new String[rates.length];
+        for (int index = 0; index < rates.length; index++)
+            hertz[index] = rates[index] + " Hz";
+        listPills(refreshRate, "displayRefreshRate", hertz);
+
         LinearLayout idle = panel(R.string.lorie_pref_screenIdleTimeout);
         long systemTimeout = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, 0);
         String[] labels = prefs.screenIdleTimeout.getEntries();
@@ -276,6 +284,7 @@ public class QxPreferencesActivity extends AppCompatActivity {
         LinearLayout behaviour = panel(0);
         switchRow(behaviour, "tapToMove");
         switchRow(behaviour, "invertScrolling");
+        switchRow(behaviour, "gripScroll");
         switchRow(behaviour, "showMouseHelper", "1".equals(touchMode), 0);
         switchRow(behaviour, "zoomFollowsCursor");
 
@@ -283,6 +292,8 @@ public class QxPreferencesActivity extends AppCompatActivity {
             String[] labels = {"0.5×", "1×", "1.5×", "2×", "3×"};
             intPills(panel(R.string.qx_pref_pointer_speed), "capturedPointerSpeedFactor", POINTER_SPEEDS, labels);
         }
+        if (prefs.gripScroll.get())
+            intPills(panel(R.string.lorie_pref_gripScrollSpeed), "gripScrollSpeed", GRIP_SCROLL_SPEEDS, new String[] {"1×", "2×", "3×", "4×"});
     }
 
     private void renderKeyboard() {

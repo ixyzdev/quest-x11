@@ -1287,6 +1287,10 @@ public class MainActivity extends AppCompatActivity {
      */
     public void toggleKeyboardVisibility() {
         Log.d("MainActivity", "Toggling keyboard visibility");
+        if (isScenePanel() && app.sceneKeyboardToggle != null) {
+            app.sceneKeyboardToggle.run();
+            return;
+        }
         LorieView view = getLorieView();
         if (!externalKeyboardConnected || showIMEWhileExternalConnected)
             view.toggleKeyboardVisible();
