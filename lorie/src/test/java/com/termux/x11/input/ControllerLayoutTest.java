@@ -88,7 +88,12 @@ public class ControllerLayoutTest {
         assertEquals("scroll:left", ControllerLayout.defaultAction("xr:Right stick left"));
         assertEquals(null, ControllerLayout.defaultAction("xr:Right stick press"));
         assertEquals(null, ControllerLayout.defaultAction("xr:Left stick up"));
-        assertEquals(null, ControllerLayout.defaultAction("xr:A"));
+    }
+
+    @Test
+    public void aRightClicksByDefault() {
+        assertEquals("click:right", ControllerLayout.defaultAction("xr:A"));
+        assertEquals(null, ControllerLayout.defaultAction("xr:B"));
     }
 
     @Test
