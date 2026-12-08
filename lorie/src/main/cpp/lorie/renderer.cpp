@@ -858,6 +858,32 @@ void Renderer::updateCursor() {
     drawnCursorH = h;
 }
 
+void Renderer::drawCursorInPicture(float sourceLeft, float sourceTop, float sourceWidth, float sourceHeight) {
+    if (cursorWriter || cursorControl)
+        return;
+
+    if (state->cursor.updated) {
+        pthread_mutex_lock(&state->cursor.lock);
+        state->cursor.updated = false;
+        bindTexture(cursor.id);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, (GLsizei) state->cursor.width, (GLsizei) state->cursor.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, state->cursor.bits);
+        pthread_mutex_unlock(&state->cursor.lock);
+    }
+
+    if (!state->cursor.visible || !state->cursor.width || !state->cursor.height)
+        return;
+
+    float left = (float) state->cursor.x - (float) state->cursor.xhot - sourceLeft;
+    float top = (float) state->cursor.y - (float) state->cursor.yhot - sourceTop;
+    float right = left + (float) state->cursor.width;
+    float bottom = top + (float) state->cursor.height;
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    drawRegion(cursor.id, left / sourceWidth * 2.f - 1.f, top / sourceHeight * 2.f - 1.f,
+               right / sourceWidth * 2.f - 1.f, bottom / sourceHeight * 2.f - 1.f, 0.f, 0.f, 1.f, 1.f, false);
+    glDisable(GL_BLEND);
+}
+
 static void lockServerState(struct lorie_shared_server_state *state) {
     state->rendererWaiting = TRUE;
     pthread_mutex_lock(&state->lock);
@@ -899,6 +925,9 @@ void Renderer::computePan(float cursorX, float cursorY, float sourceWidth, float
 
 bool Renderer::cursorNeedsRedraw() const {
     float left, top;
+    if (!cursorWriter && !cursorControl)
+        return true;
+
     if (drawnSourceWidth <= 0.f || drawnSourceHeight <= 0.f)
         return true;
 
@@ -1029,6 +1058,7 @@ void Renderer::redrawLocked(bool* waitingForBuffers) {
                (sourceLeft + sourceWidth) / (float) desc->width * xfactor,
                (sourceTop + sourceHeight) / (float) desc->height,
                LorieBuffer_isRgba(buffer));
+    drawCursorInPicture(sourceLeft, sourceTop, sourceWidth, sourceHeight);
     // glTexSubImage2D reads the pixels before it returns, so an fd-backed root is free for the X server
     // right after the upload and there is nothing to wait for. Other buffers are read by the GPU directly.
     fence = desc->type == LORIEBUFFER_FD ? EGL_NO_SYNC_KHR : eglCreateSyncKHR(egl_display, EGL_SYNC_FENCE_KHR, nullptr);

@@ -24,6 +24,7 @@ import android.preference.PreferenceManager;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
 import android.view.Display;
+import android.view.Surface;
 import android.view.WindowManager;
 
 import androidx.core.app.NotificationCompat;
@@ -51,6 +52,21 @@ public class LorieApp extends Application {
     public Consumer<String> scenePreferencesChanged;
     public Consumer<Boolean> sceneExtraKeysVisibility;
     public Runnable sceneKeyboardToggle;
+    public SceneSurfaceRequest sceneSurfaceRequest;
+
+    public interface SceneSurfaceRequest {
+        void request(String tag, int width, int height);
+    }
+
+    public static void sceneFrame() {
+        LorieView.sendSceneFrame();
+    }
+
+    public static void showOnSceneSurface(String tag, Surface surface) {
+        MainActivity desktop = MainActivity.getInstance(tag);
+        if (desktop != null)
+            desktop.runOnUiThread(() -> desktop.getLorieView().setExternalSurface(surface));
+    }
 
     public static void toggleKeyboard() {
         MainActivity desktop = MainActivity.getFocusedOrAnyInstance();
@@ -145,6 +161,10 @@ public class LorieApp extends Application {
 
     public float sceneRefreshRate(Context ctx) {
         return Float.parseFloat(getPrefs(ctx).displayRefreshRate.get());
+    }
+
+    public boolean directDesktopRendering(Context ctx) {
+        return getPrefs(ctx).directDesktopRendering.get();
     }
 
     public void onActivityResumed(MainActivity activity) {

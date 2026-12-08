@@ -786,8 +786,18 @@ static void lorieWorkingQueueCallback(int fd, int __unused ready, void __unused 
     eventfd_read(fd, &dummy);
 }
 
+static volatile CARD32 lastSceneFrame;
+
 void lorieChoreographerFrameCallback(__unused long t, AChoreographer* d) {
     AChoreographer_postFrameCallback(d, (AChoreographer_frameCallback) lorieChoreographerFrameCallback, d);
+    if (pScreenPtr && GetTimeInMillis() - lastSceneFrame > 100) {
+        QueueWorkProc(lorieRedraw, NULL, NULL);
+        lorieWakeServer();
+    }
+}
+
+void lorieSceneFrame(void) {
+    lastSceneFrame = GetTimeInMillis();
     if (pScreenPtr) {
         QueueWorkProc(lorieRedraw, NULL, NULL);
         lorieWakeServer();

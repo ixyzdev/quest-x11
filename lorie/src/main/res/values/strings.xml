@@ -48,6 +48,8 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="lorie_pref_displayResolutionCustom">Display resolution</string>
     <string name="lorie_pref_displayFilteringMode">Display filtering mode</string>
     <string name="lorie_pref_displayRefreshRate">Immersive scene refresh rate</string>
+    <string name="lorie_pref_directDesktopRendering">Draw the desktop straight to the headset (experimental)</string>
+    <string name="lorie_pref_directDesktopRendering_summary">Runs the desktop at the scene refresh rate instead of 60 Hz. Applies when the scene opens again; desktop panels can no longer be resized.</string>
     <string name="lorie_pref_adjustResolution">Adjust the set resolution to fit screen orientation</string>
     <string name="lorie_pref_displayStretch">Stretch to fit display</string>
     <string name="lorie_pref_Reseed">Reseed screen while soft keyboard is open</string>

@@ -574,6 +574,10 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, __unused void *reserved) {
                 env->SetIntArrayRegion(out, 0, 6, values);
                 return true;
             }},
+            {"sendSceneFrame", "(J)V", (void *) +[](__unused JNIEnv *env, __unused jobject thiz, jlong ptr) {
+                auto* r = (LorieViewResources*) ptr;
+                sendEvent(r, .type = EVENT_SCENE_FRAME);
+            }},
     };
     vm->AttachCurrentThread(&env, nullptr);
     jclass cls = env->FindClass("com/termux/x11/LorieView");

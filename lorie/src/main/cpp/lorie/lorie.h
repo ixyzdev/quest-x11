@@ -37,6 +37,7 @@ void lorieSyncLockKeysState(uint8_t state);
 void lorieReleaseAllKeys(void);
 void lorieWakeServer(void);
 void lorieChoreographerFrameCallback(__unused long t, AChoreographer* d);
+void lorieSceneFrame(void);
 void lorieActivityConnected(void);
 void lorieSendSharedServerState(int memfd);
 void lorieRegisterBuffer(LorieBuffer* buffer);
@@ -80,6 +81,7 @@ typedef enum {
     EVENT_SYNC,
     EVENT_SYNC_REPLY,
     EVENT_HEARTBEAT,
+    EVENT_SCENE_FRAME,
 } eventType;
 
 typedef union {
@@ -339,6 +341,7 @@ struct Renderer {
     GLuint cursorTargetTexture(void* graphicBuffer);
     bool drawCursorImage(int w, int h);
     void updateCursor();
+    void drawCursorInPicture(float sourceLeft, float sourceTop, float sourceWidth, float sourceHeight);
     void computePan(float cursorX, float cursorY, float sourceWidth, float sourceHeight, float* left, float* top) const;
     bool cursorNeedsRedraw() const;
     void redrawLocked(bool* waitingForBuffers);
