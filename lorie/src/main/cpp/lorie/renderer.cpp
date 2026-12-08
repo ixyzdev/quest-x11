@@ -734,7 +734,6 @@ void Renderer::refreshCursorOutput() {
         rendererEnv->DeleteGlobalRef(pendingCursorSurface);
         pendingCursorSurface = nullptr;
     }
-    log("Cursor output refreshed: layer %d, writer %d", cursorControl != nullptr, (bool) cursorWriter);
 
     cursorSurfaceChanged = false;
     drawnCursorW = drawnCursorH = -1;

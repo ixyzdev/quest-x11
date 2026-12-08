@@ -726,14 +726,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void updateSceneSurface() {
-        Log.d("MainActivity", "Scene surface check: scene panel " + isScenePanel() + ", request " + (app.sceneSurfaceRequest != null) + ", enabled " + prefs.directDesktopRendering.get());
         if (!isScenePanel() || app.sceneSurfaceRequest == null || !prefs.directDesktopRendering.get())
             return;
 
         LorieView view = getLorieView();
         boolean connected = view.connected();
         int width = connected ? view.getWidth() : 0, height = connected ? view.getHeight() : 0;
-        Log.d("MainActivity", "Scene surface for \"" + tag + "\": " + width + "x" + height + ", requested " + sceneSurfaceWidth + "x" + sceneSurfaceHeight);
         if (width == sceneSurfaceWidth && height == sceneSurfaceHeight)
             return;
 
