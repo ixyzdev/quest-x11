@@ -1,4 +1,7 @@
 <resources>
+    <string name="immersive_settings">Settings</string>
+    <string name="immersive_displays">Displays</string>
+    <string name="immersive_keyboard">Keyboard</string>
     <string name="immersive_show_room">Show the room</string>
     <string name="immersive_controller_buttons">Controller buttons</string>
     <string name="immersive_shut_down">Shut down everything</string>

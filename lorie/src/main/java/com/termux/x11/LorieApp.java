@@ -50,6 +50,12 @@ public class LorieApp extends Application {
     public Consumer<Intent> sceneWindowOpener;
     public Consumer<Boolean> sceneExtraKeysVisibility;
 
+    public static void toggleKeyboard() {
+        MainActivity desktop = MainActivity.getFocusedOrAnyInstance();
+        if (desktop != null)
+            desktop.toggleKeyboardVisibility();
+    }
+
     public static void openWindow(Activity activity, Intent intent) {
         Consumer<Intent> sceneWindowOpener = ((LorieApp) activity.getApplication()).sceneWindowOpener;
         if (sceneWindowOpener != null)
