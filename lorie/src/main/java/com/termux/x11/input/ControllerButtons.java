@@ -22,9 +22,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 public class ControllerButtons {
     private static final String TAG = "QuestX11Input";
@@ -33,6 +35,9 @@ public class ControllerButtons {
     private static final String RECORDING = "recording";
     private static final int LOG_SIZE = 200;
     private static final long SCROLL_GAP_MS = 250;
+    private static final long WHEEL_GAP_MS = 40;
+    private static final float WHEEL_STEP = 40;
+    private static final String WHEEL = "scroll:";
     private static final Map<String, String> KEY_ALIASES = new HashMap<>() {{
         put("ctrl", "CTRL_LEFT");
         put("control", "CTRL_LEFT");
@@ -59,6 +64,7 @@ public class ControllerButtons {
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static Runnable logListener;
     private static final Map<String, Runnable> repeating = new HashMap<>();
+    private static final Set<String> heldGrips = new HashSet<>();
 
     private final MainActivity activity;
     private final Map<String, Long> lastScroll = new HashMap<>();
@@ -107,11 +113,20 @@ public class ControllerButtons {
         if (isRecording(context))
             record(input + (down ? " down" : " up"));
 
+        if (ControllerLayout.isGrip(input)) {
+            if (down)
+                heldGrips.add(input);
+            else
+                heldGrips.remove(input);
+            return;
+        }
+
         Runnable repeat = repeating.remove(input);
         if (repeat != null)
             mainHandler.removeCallbacks(repeat);
 
-        String action = action(context, input);
+        String mapped = action(context, input);
+        String action = mapped == null ? ControllerLayout.defaultAction(input) : mapped;
         MainActivity activity = MainActivity.getFocusedOrAnyInstance();
         if (action == null || activity == null || !activity.getLorieView().connected())
             return;
@@ -127,7 +142,7 @@ public class ControllerButtons {
             public void run() {
                 perform(activity, action, true);
                 perform(activity, action, false);
-                mainHandler.postDelayed(this, SCROLL_GAP_MS);
+                mainHandler.postDelayed(this, action.startsWith(WHEEL) ? WHEEL_GAP_MS : SCROLL_GAP_MS);
             }
         };
         repeating.put(input, fire);
@@ -146,6 +161,9 @@ public class ControllerButtons {
         } else if (action.startsWith("click:")) {
             int button = action.endsWith("left") ? InputStub.BUTTON_LEFT : action.endsWith("middle") ? InputStub.BUTTON_MIDDLE : InputStub.BUTTON_RIGHT;
             activity.getLorieView().sendMouseEvent(-1, -1, button, down, true);
+        } else if (action.startsWith(WHEEL)) {
+            if (down)
+                wheel(activity, action.substring(WHEEL.length()));
         } else if (down) {
             switch (action) {
                 case "app:toggle soft keyboard": activity.toggleKeyboardVisibility(); break;
@@ -154,6 +172,19 @@ public class ControllerButtons {
                 case "app:toggle fullscreen": activity.prefs.fullscreen.put(!activity.prefs.fullscreen.get()); break;
             }
         }
+    }
+
+    private static void wheel(MainActivity activity, String direction) {
+        switch (direction) {
+            case "up": activity.getLorieView().sendMouseWheelEvent(0, -WHEEL_STEP); break;
+            case "down": activity.getLorieView().sendMouseWheelEvent(0, WHEEL_STEP); break;
+            case "left": activity.getLorieView().sendMouseWheelEvent(-WHEEL_STEP, 0); break;
+            case "right": activity.getLorieView().sendMouseWheelEvent(WHEEL_STEP, 0); break;
+        }
+    }
+
+    public static boolean isGrabbing() {
+        return !heldGrips.isEmpty();
     }
 
     public static List<Integer> keyCodes(String combination) {

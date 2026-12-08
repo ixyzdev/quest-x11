@@ -83,6 +83,23 @@ public class ControllerLayoutTest {
     }
 
     @Test
+    public void rightStickScrollsByDefault() {
+        assertEquals("scroll:up", ControllerLayout.defaultAction("xr:Right stick up"));
+        assertEquals("scroll:left", ControllerLayout.defaultAction("xr:Right stick left"));
+        assertEquals(null, ControllerLayout.defaultAction("xr:Right stick press"));
+        assertEquals(null, ControllerLayout.defaultAction("xr:Left stick up"));
+        assertEquals(null, ControllerLayout.defaultAction("xr:A"));
+    }
+
+    @Test
+    public void gripsAreTold() {
+        assertTrue(ControllerLayout.isGrip("xr:Left grip"));
+        assertTrue(ControllerLayout.isGrip("xr:Right grip"));
+        assertFalse(ControllerLayout.isGrip("Left grip"));
+        assertFalse(ControllerLayout.isGrip("xr:Right stick press"));
+    }
+
+    @Test
     public void indexFollowsInputs() {
         assertEquals(0, ControllerLayout.index(ControllerLayout.BACK));
         assertEquals(4, ControllerLayout.index("scroll:right"));

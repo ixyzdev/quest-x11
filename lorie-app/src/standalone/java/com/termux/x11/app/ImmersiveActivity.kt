@@ -39,6 +39,7 @@ import com.termux.x11.MainActivity
 import com.termux.x11.QxDesktopStarter
 import com.termux.x11.input.ControllerButtons
 import com.termux.x11.utils.SceneExtraKeys
+import com.termux.x11.utils.SceneKeyboard
 import java.util.function.Consumer
 
 class ImmersiveActivity : AppSystemActivity() {
@@ -50,6 +51,8 @@ class ImmersiveActivity : AppSystemActivity() {
     private var shutDownConfirmation: View? = null
     private var extraKeys: Entity? = null
     private var extraKeysVisible = false
+    private var keyboard: Entity? = null
+    private var keyboardVisible = false
     private var settingsPanel: Entity? = null
     private var settingsComponent: ComponentName? = null
     private var settingsTaskId: Int? = null
@@ -81,6 +84,8 @@ class ImmersiveActivity : AppSystemActivity() {
         application.registerActivityLifecycleCallbacks(panelLifecycle)
         (application as LorieApp).sceneWindowOpener = Consumer { openWindow(it) }
         (application as LorieApp).sceneExtraKeysVisibility = Consumer { showExtraKeys(it) }
+        (application as LorieApp).scenePreferencesChanged = Consumer { if (it == "displayRefreshRate") applyRefreshRate() }
+        (application as LorieApp).sceneKeyboardToggle = Runnable { toggleKeyboard() }
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
         systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
             ControllerButtons.pressImmersive(applicationContext, button, down)
@@ -130,11 +135,23 @@ class ImmersiveActivity : AppSystemActivity() {
             },
             panelSetupWithRootView = { rootView, _, _ -> SceneExtraKeys.bind(rootView) },
         ),
+        LayoutXMLPanelRegistration(
+            R.id.keyboard_panel,
+            layoutIdCreator = { _ -> com.termux.x11.R.layout.lorie_view_terminal_toolbar_extra_keys },
+            settingsCreator = { _ ->
+                UIPanelSettings(
+                    shape = QuadShapeOptions(width = 1.2f, height = 0.45f),
+                    display = DpDisplayOptions(width = 1200f, height = 450f),
+                )
+            },
+            panelSetupWithRootView = { rootView, _, _ -> SceneKeyboard.bind(rootView) },
+        ),
     )
 
     override fun onSceneReady() {
         super.onSceneReady()
         scene.setReferenceSpace(ReferenceSpace.LOCAL_FLOOR)
+        applyRefreshRate()
         skybox = Entity.create(
             listOf(
                 Mesh(Uri.parse("mesh://skybox"), MeshCollision.NoCollision),
@@ -148,7 +165,7 @@ class ImmersiveActivity : AppSystemActivity() {
         showRoom(true)
         systemManager.tryFindSystem<LocomotionSystem>()?.enableLocomotion(false)
         systemManager.tryFindSystem<AvatarSystem>()?.apply {
-            setShowHands(false)
+            setShowHands(true)
             setShowControllers(false)
         }
         desktops[""] = createDesktop(R.id.desktop_panel)
@@ -171,6 +188,14 @@ class ImmersiveActivity : AppSystemActivity() {
                 Visible(extraKeysVisible),
             ),
         )
+        keyboard = Entity.create(
+            listOf(
+                Panel(R.id.keyboard_panel),
+                Transform(Pose(Vector3(0f, 0.6f, 1f))),
+                Grabbable(),
+                Visible(false),
+            ),
+        )
         systemManager.registerSystem(ViewerReadySystem(::placeInFrontOf))
     }
 
@@ -183,6 +208,8 @@ class ImmersiveActivity : AppSystemActivity() {
     override fun onDestroy() {
         (application as LorieApp).sceneWindowOpener = null
         (application as LorieApp).sceneExtraKeysVisibility = null
+        (application as LorieApp).scenePreferencesChanged = null
+        (application as LorieApp).sceneKeyboardToggle = null
         application.unregisterActivityLifecycleCallbacks(panelLifecycle)
         super.onDestroy()
     }
@@ -236,6 +263,10 @@ class ImmersiveActivity : AppSystemActivity() {
         extraKeys?.setComponent(Transform(Pose(extraKeysPosition, viewerFacing.q)))
     }
 
+    private fun applyRefreshRate() {
+        scene.setPreferredDisplayRate((application as LorieApp).sceneRefreshRate(this))
+    }
+
     private fun showRoom(roomVisible: Boolean) {
         scene.enablePassthrough(roomVisible)
         skybox?.setComponent(Visible(!roomVisible))
@@ -267,6 +298,16 @@ class ImmersiveActivity : AppSystemActivity() {
 
     private fun openDisplays() {
         openSettings(Intent().setClassName(this, "com.termux.x11.QxDisplaysActivity"))
+    }
+
+    private fun toggleKeyboard() {
+        keyboardVisible = !keyboardVisible
+        if (keyboardVisible) {
+            val viewerFacing = scene.getViewerPose().removePitchAndRoll()
+            val keyboardPosition = viewerFacing.t + viewerFacing.forward() * 0.8f + Vector3(0f, -0.45f, 0f)
+            keyboard?.setComponent(Transform(Pose(keyboardPosition, viewerFacing.q)))
+        }
+        keyboard?.setComponent(Visible(keyboardVisible))
     }
 
     private fun openControllerButtons() {

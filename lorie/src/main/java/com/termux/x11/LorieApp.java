@@ -48,7 +48,9 @@ public class LorieApp extends Application {
     private Notification baseNotification;
     public static final String EXTRA_SCENE_PANEL = "scenePanel";
     public Consumer<Intent> sceneWindowOpener;
+    public Consumer<String> scenePreferencesChanged;
     public Consumer<Boolean> sceneExtraKeysVisibility;
+    public Runnable sceneKeyboardToggle;
 
     public static void toggleKeyboard() {
         MainActivity desktop = MainActivity.getFocusedOrAnyInstance();
@@ -141,6 +143,10 @@ public class LorieApp extends Application {
                 ? secondaryPrefs : builtInPrefs;
     }
 
+    public float sceneRefreshRate(Context ctx) {
+        return Float.parseFloat(getPrefs(ctx).displayRefreshRate.get());
+    }
+
     public void onActivityResumed(MainActivity activity) {
         notificationManager.notify(NOTIFICATION_ID, buildNotification(activity));
     }
@@ -223,6 +229,8 @@ public class LorieApp extends Application {
                     a.prefs = getPrefs(a);
                     a.onPreferencesChanged(intent.getStringExtra("key"));
                 }
+                if (scenePreferencesChanged != null)
+                    scenePreferencesChanged.accept(intent.getStringExtra("key"));
                 break;
             case MainActivity.ACTION_CUSTOM:
                 Log.d("ACTION_CUSTOM", "action " + intent.getStringExtra("what"));

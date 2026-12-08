@@ -96,6 +96,7 @@ public class TouchInputHandler {
     private final HardwareMouseListener mHMListener = new HardwareMouseListener();
     private final XrPointerListener mXrPointerListener = new XrPointerListener();
     private boolean mXrPointerMode = false;
+    private float mGripScrollSpeed = 0;
     private final DexListener mDexListener;
     private final TouchInputHandler mTouchpadHandler;
 
@@ -496,6 +497,7 @@ public class TouchInputHandler {
         setInputMode(Integer.parseInt(p.touchMode.get()));
         mInjector.tapToMove = p.tapToMove.get();
         mInjector.invertScrolling = p.invertScrolling.get();
+        mGripScrollSpeed = p.gripScroll.get() ? p.gripScrollSpeed.get() / 100f : 0;
         mInjector.preferScancodes = p.preferScancodes.get();
         mInjector.pointerCapture = p.pointerCapture.get();
         mInjector.scaleTouchpad = p.scaleTouchpad.get() &&
@@ -1042,6 +1044,7 @@ public class TouchInputHandler {
 
         private final PointF pressOrigin = new PointF();
         private final PointF lastClick = new PointF();
+        private final PointF hoverPoint = new PointF();
         private long lastClickTime = 0;
         private boolean pressed = false;
         private boolean dragging = false;
@@ -1051,8 +1054,13 @@ public class TouchInputHandler {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_HOVER_ENTER:
                 case MotionEvent.ACTION_HOVER_MOVE:
-                    if (!pressed)
+                    if (pressed)
+                        break;
+                    if (e.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE && mGripScrollSpeed > 0 && ControllerButtons.isGrabbing())
+                        mInjector.sendMouseWheelEvent((hoverPoint.x - mappedPoint[0]) * mGripScrollSpeed, (hoverPoint.y - mappedPoint[1]) * mGripScrollSpeed);
+                    else
                         moveCursor(mappedPoint[0], mappedPoint[1]);
+                    hoverPoint.set(mappedPoint[0], mappedPoint[1]);
                     break;
 
                 case MotionEvent.ACTION_DOWN:
