@@ -27,7 +27,7 @@ public final class QxDesktopStarter {
     private static final int TERMUX_SUCCESS = -1;
     private static boolean startedOnOpen;
 
-    public enum Outcome { SENT, NO_PERMISSION, NO_TERMUX }
+    enum Outcome { SENT, NO_PERMISSION, NO_TERMUX }
 
     private QxDesktopStarter() {}
 
@@ -62,8 +62,12 @@ public final class QxDesktopStarter {
         return run(activity, shareOverVnc(activity) ? START_COMMAND + " && " + VNC_COMMAND : START_COMMAND);
     }
 
-    public static Outcome stopEverything(Activity activity) {
-        return run(activity, STOP_COMMAND);
+    public static boolean stopEverything(Activity activity) {
+        if (run(activity, STOP_COMMAND) == Outcome.NO_PERMISSION)
+            return false;
+        for (MainActivity desktop : MainActivity.getInstances())
+            desktop.finishAffinity();
+        return true;
     }
 
     private static Outcome run(Activity activity, String command) {

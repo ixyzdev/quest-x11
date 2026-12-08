@@ -249,9 +249,7 @@ class ImmersiveActivity : AppSystemActivity() {
     }
 
     private fun shutDownEverything() {
-        if (QxDesktopStarter.stopEverything(this) == QxDesktopStarter.Outcome.NO_PERMISSION) return
-        MainActivity.getInstances().forEach { it.finishAffinity() }
-        finishAndRemoveTask()
+        if (QxDesktopStarter.stopEverything(this)) finishAndRemoveTask()
     }
 
     private fun showExtraKeys(visible: Boolean) {
