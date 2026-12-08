@@ -29,6 +29,11 @@
             style="@style/Qx.ImmersiveRow"
             android:text="@string/immersive_keyboard" />
 
+        <TextView
+            android:id="@+id/pop_out_button"
+            style="@style/Qx.ImmersiveRow"
+            android:text="@string/immersive_pop_out" />
+
         <LinearLayout
             android:id="@+id/room_row"
             style="@style/Qx.ImmersiveRow"

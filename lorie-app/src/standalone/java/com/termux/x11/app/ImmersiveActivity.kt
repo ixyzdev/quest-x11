@@ -98,8 +98,8 @@ class ImmersiveActivity : AppSystemActivity() {
             layoutIdCreator = { _ -> R.layout.immersive_menu },
             settingsCreator = { _ ->
                 UIPanelSettings(
-                    shape = QuadShapeOptions(width = 0.5f, height = 0.55f),
-                    display = DpDisplayOptions(width = 500f, height = 550f),
+                    shape = QuadShapeOptions(width = 0.5f, height = 0.63f),
+                    display = DpDisplayOptions(width = 500f, height = 630f),
                 )
             },
             panelSetupWithRootView = { rootView, _, _ ->
@@ -109,6 +109,7 @@ class ImmersiveActivity : AppSystemActivity() {
                 rootView.findViewById<View>(R.id.settings_button)?.setOnClickListener { openPreferences() }
                 rootView.findViewById<View>(R.id.displays_button)?.setOnClickListener { openDisplays() }
                 rootView.findViewById<View>(R.id.keyboard_button)?.setOnClickListener { LorieApp.toggleKeyboard() }
+                rootView.findViewById<View>(R.id.pop_out_button)?.setOnClickListener { QxDesktopStarter.popOut(this@ImmersiveActivity) }
                 rootView.findViewById<View>(R.id.controller_buttons_button)
                     ?.setOnClickListener { openControllerButtons() }
                 menuRows = rootView.findViewById(R.id.menu_rows)
