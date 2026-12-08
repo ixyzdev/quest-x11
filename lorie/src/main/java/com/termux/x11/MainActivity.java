@@ -732,6 +732,7 @@ public class MainActivity extends AppCompatActivity {
         LorieView view = getLorieView();
         boolean connected = view.connected();
         int width = connected ? view.getWidth() : 0, height = connected ? view.getHeight() : 0;
+        Log.d("MainActivity", "Scene surface for \"" + tag + "\": " + width + "x" + height + ", requested " + sceneSurfaceWidth + "x" + sceneSurfaceHeight);
         if (width == sceneSurfaceWidth && height == sceneSurfaceHeight)
             return;
 

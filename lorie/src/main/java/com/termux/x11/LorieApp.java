@@ -59,6 +59,7 @@ public class LorieApp extends Application {
     }
 
     public static void showOnSceneSurface(String tag, Surface surface) {
+        Log.d("LorieApp", "Scene surface ready for \"" + tag + "\": " + surface);
         MainActivity desktop = MainActivity.getInstance(tag);
         if (desktop != null)
             desktop.runOnUiThread(() -> desktop.getLorieView().setExternalSurface(surface));
