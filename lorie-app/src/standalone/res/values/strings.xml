@@ -1,5 +1,10 @@
 <resources>
     <string name="immersive_show_room">Show the room</string>
     <string name="immersive_controller_buttons">Controller buttons</string>
+    <string name="immersive_shut_down">Shut down everything</string>
+    <string name="immersive_shut_down_question">Shut down everything?</string>
+    <string name="immersive_shut_down_message">The desktops, their programs and Termux are closed.</string>
+    <string name="immersive_shut_down_confirm">Shut down</string>
+    <string name="immersive_cancel">Cancel</string>
     <string name="lorie_pref_immersiveDesktop">Open the immersive desktop</string>
 </resources>

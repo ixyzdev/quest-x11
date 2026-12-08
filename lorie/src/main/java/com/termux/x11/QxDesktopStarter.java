@@ -19,6 +19,7 @@ public final class QxDesktopStarter {
     private static final String TERMUX_HOME = "/data/data/com.termux/files/home";
     private static final String TERMUX_BASH = "/data/data/com.termux/files/usr/bin/bash";
     private static final String START_COMMAND = TERMUX_HOME + "/.questx11/bin/escritorio";
+    private static final String STOP_COMMAND = TERMUX_HOME + "/.questx11/bin/apagar; am startservice --user 0 -a com.termux.service_stop -n com.termux/.app.TermuxService";
     private static final String VNC_COMMAND = "for attempt in $(seq 30); do pgrep -f xfce4-session >/dev/null && break; sleep 1; done; " + TERMUX_HOME + "/.questx11/bin/vnc";
     private static final String FILE = "desktopStart";
     private static final String START_ON_OPEN = "startOnOpen";
@@ -26,7 +27,7 @@ public final class QxDesktopStarter {
     private static final int TERMUX_SUCCESS = -1;
     private static boolean startedOnOpen;
 
-    enum Outcome { SENT, NO_PERMISSION, NO_TERMUX }
+    public enum Outcome { SENT, NO_PERMISSION, NO_TERMUX }
 
     private QxDesktopStarter() {}
 
@@ -58,11 +59,18 @@ public final class QxDesktopStarter {
     }
 
     static Outcome start(Activity activity) {
+        return run(activity, shareOverVnc(activity) ? START_COMMAND + " && " + VNC_COMMAND : START_COMMAND);
+    }
+
+    public static Outcome stopEverything(Activity activity) {
+        return run(activity, STOP_COMMAND);
+    }
+
+    private static Outcome run(Activity activity, String command) {
         if (ContextCompat.checkSelfPermission(activity, PERMISSION) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(activity, new String[] { PERMISSION }, 0);
             return Outcome.NO_PERMISSION;
         }
-        String command = shareOverVnc(activity) ? START_COMMAND + " && " + VNC_COMMAND : START_COMMAND;
         Intent result = new Intent(ACTION_RESULT).setPackage(activity.getPackageName());
         int mutable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
         Intent intent = new Intent("com.termux.RUN_COMMAND")
