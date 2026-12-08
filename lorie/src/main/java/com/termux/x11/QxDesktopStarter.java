@@ -20,6 +20,8 @@ public final class QxDesktopStarter {
     private static final String TERMUX_BASH = "/data/data/com.termux/files/usr/bin/bash";
     private static final String START_COMMAND = TERMUX_HOME + "/.questx11/bin/escritorio";
     private static final String STOP_COMMAND = TERMUX_HOME + "/.questx11/bin/apagar; am startservice --user 0 -a com.termux.service_stop -n com.termux/.app.TermuxService";
+    private static final String POP_OUT_COMMAND = TERMUX_HOME + "/.questx11/bin/sacar ";
+    private static final String DESKTOP_TAG_PREFIX = "escritorio-";
     private static final String VNC_COMMAND = "for attempt in $(seq 30); do pgrep -f xfce4-session >/dev/null && break; sleep 1; done; " + TERMUX_HOME + "/.questx11/bin/vnc";
     private static final String FILE = "desktopStart";
     private static final String START_ON_OPEN = "startOnOpen";
@@ -70,21 +72,38 @@ public final class QxDesktopStarter {
         return true;
     }
 
+    public static void popOut(Activity activity) {
+        MainActivity desktop = MainActivity.getFocusedOrAnyInstance();
+        if (desktop == null)
+            return;
+        String tag = desktop.getTag();
+        if (tag.isEmpty())
+            run(activity, POP_OUT_COMMAND + 1, false);
+        else if (tag.startsWith(DESKTOP_TAG_PREFIX))
+            run(activity, POP_OUT_COMMAND + tag.substring(DESKTOP_TAG_PREFIX.length()), false);
+    }
+
     private static Outcome run(Activity activity, String command) {
+        return run(activity, command, true);
+    }
+
+    private static Outcome run(Activity activity, String command, boolean reportResult) {
         if (ContextCompat.checkSelfPermission(activity, PERMISSION) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(activity, new String[] { PERMISSION }, 0);
             return Outcome.NO_PERMISSION;
         }
-        Intent result = new Intent(ACTION_RESULT).setPackage(activity.getPackageName());
-        int mutable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
         Intent intent = new Intent("com.termux.RUN_COMMAND")
                 .setClassName("com.termux", "com.termux.app.RunCommandService")
                 .putExtra("com.termux.RUN_COMMAND_PATH", TERMUX_BASH)
                 .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", new String[] { "-c", command })
                 .putExtra("com.termux.RUN_COMMAND_WORKDIR", TERMUX_HOME)
-                .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
-                .putExtra("com.termux.RUN_COMMAND_PENDING_INTENT",
-                        PendingIntent.getBroadcast(activity, 0, result, PendingIntent.FLAG_UPDATE_CURRENT | mutable));
+                .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true);
+        if (reportResult) {
+            Intent result = new Intent(ACTION_RESULT).setPackage(activity.getPackageName());
+            int mutable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
+            intent.putExtra("com.termux.RUN_COMMAND_PENDING_INTENT",
+                    PendingIntent.getBroadcast(activity, 0, result, PendingIntent.FLAG_UPDATE_CURRENT | mutable));
+        }
         try {
             activity.startService(intent);
             return Outcome.SENT;
