@@ -314,8 +314,9 @@ class ImmersiveActivity : AppSystemActivity() {
 
     private fun applyRefreshRate() {
         val requestedRate = (application as LorieApp).sceneRefreshRate(this)
-        val applied = scene.setPreferredDisplayRate(requestedRate)
-        Log.i("QuestX11Scene", "refresh rate $requestedRate requested, applied $applied, confirmed ${scene.getConfirmedFrameRate()}")
+        val exactApplied = scene.requestExactDisplayRate(requestedRate)
+        val applied = exactApplied || scene.setPreferredDisplayRate(requestedRate)
+        Log.i("QuestX11Scene", "refresh rate $requestedRate requested, exact $exactApplied, applied $applied, confirmed ${scene.getConfirmedFrameRate()}")
     }
 
     private fun showRoom(roomVisible: Boolean) {
