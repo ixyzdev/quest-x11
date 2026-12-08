@@ -44,6 +44,14 @@ public final class ControllerLayout {
         return input.startsWith(XR) && input.contains(" stick ") && !input.endsWith(" press");
     }
 
+    public static String defaultAction(String input) {
+        return repeats(input) && input.startsWith(XR + "Right") ? STICK + ":" + input.substring(input.lastIndexOf(' ') + 1) : null;
+    }
+
+    public static boolean isGrip(String input) {
+        return input.startsWith(XR) && input.endsWith(" grip");
+    }
+
     public static boolean isLeft(String input) {
         return input.equals(XR + "X") || input.equals(XR + "Y") || input.startsWith(XR + "Left");
     }
