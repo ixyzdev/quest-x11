@@ -14,4 +14,13 @@
         <item name="android:textSize">20sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
+
+    <style name="Qx.Pill.Danger">
+        <item name="android:paddingStart">28dp</item>
+        <item name="android:paddingEnd">28dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/qx_bg</item>
+        <item name="android:background">@drawable/immersive_danger_pill</item>
+    </style>
 </resources>

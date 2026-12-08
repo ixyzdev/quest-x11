@@ -50,6 +50,7 @@ public class LorieApp extends Application {
     public Consumer<Intent> sceneWindowOpener;
     public Consumer<String> scenePreferencesChanged;
     public Consumer<Boolean> sceneExtraKeysVisibility;
+    public Runnable sceneKeyboardToggle;
 
     public static void openWindow(Activity activity, Intent intent) {
         Consumer<Intent> sceneWindowOpener = ((LorieApp) activity.getApplication()).sceneWindowOpener;

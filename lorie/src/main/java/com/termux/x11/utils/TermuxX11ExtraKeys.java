@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
+import java.util.Locale;
 import java.util.function.Supplier;
 
 import com.termux.x11.extrakeys.*;
@@ -132,7 +133,8 @@ public class TermuxX11ExtraKeys implements ExtraKeysView.IExtraKeysView {
             activity().getLorieView().sendKeyEvent(0, keyCode, false);
         } else if (key != null) {
             // not a control char
-            activity().getLorieView().sendTextEvent(key.getBytes(UTF_8));
+            boolean shift = mExtraKeysView != null && Boolean.TRUE.equals(mExtraKeysView.readSpecialButton(SpecialButton.SHIFT, false));
+            activity().getLorieView().sendTextEvent((shift ? key.toUpperCase(Locale.ROOT) : key).getBytes(UTF_8));
         }
     }
 

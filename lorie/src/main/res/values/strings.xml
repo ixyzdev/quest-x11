@@ -75,6 +75,9 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="lorie_pref_transformCapturedPointer">Transform captured pointer movements</string>
     <string name="lorie_pref_invertScrolling">Invert scrolling direction</string>
     <string name="lorie_pref_invertScrolling_summary">Invert the direction of the mouse wheel and touchpad scrolling.</string>
+    <string name="lorie_pref_gripScroll">Grip grabs the page</string>
+    <string name="lorie_pref_gripScroll_summary">In the immersive scene, hold grip and move the controller to scroll the page under the pointer.</string>
+    <string name="lorie_pref_gripScrollSpeed">Grip scroll speed</string>
     <string name="lorie_pref_capturedPointerSpeedFactor">Captured pointer speed factor, %</string>
     <string name="lorie_pref_tapToMove">Enable tap-to-move for touchpads</string>
     <string name="lorie_pref_ignoreGamepadEvents">Ignore gamepad input events</string>
