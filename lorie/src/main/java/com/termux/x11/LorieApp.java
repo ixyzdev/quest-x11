@@ -48,6 +48,7 @@ public class LorieApp extends Application {
     private Notification baseNotification;
     public static final String EXTRA_SCENE_PANEL = "scenePanel";
     public Consumer<Intent> sceneWindowOpener;
+    public Consumer<String> scenePreferencesChanged;
     public Consumer<Boolean> sceneExtraKeysVisibility;
     public Runnable sceneKeyboardToggle;
 
@@ -218,6 +219,8 @@ public class LorieApp extends Application {
                     a.prefs = getPrefs(a);
                     a.onPreferencesChanged(intent.getStringExtra("key"));
                 }
+                if (scenePreferencesChanged != null)
+                    scenePreferencesChanged.accept(intent.getStringExtra("key"));
                 break;
             case MainActivity.ACTION_CUSTOM:
                 Log.d("ACTION_CUSTOM", "action " + intent.getStringExtra("what"));
