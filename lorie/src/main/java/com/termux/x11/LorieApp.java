@@ -136,6 +136,10 @@ public class LorieApp extends Application {
                 ? secondaryPrefs : builtInPrefs;
     }
 
+    public float sceneRefreshRate(Context ctx) {
+        return Float.parseFloat(getPrefs(ctx).displayRefreshRate.get());
+    }
+
     public void onActivityResumed(MainActivity activity) {
         notificationManager.notify(NOTIFICATION_ID, buildNotification(activity));
     }

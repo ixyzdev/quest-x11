@@ -228,8 +228,7 @@ class ImmersiveActivity : AppSystemActivity() {
     }
 
     private fun applyRefreshRate() {
-        val rate = (application as LorieApp).getPrefs(this).displayRefreshRate.get().toFloat()
-        scene.setPreferredDisplayRate(rate)
+        scene.setPreferredDisplayRate((application as LorieApp).sceneRefreshRate(this))
     }
 
     private fun showRoom(roomVisible: Boolean) {
