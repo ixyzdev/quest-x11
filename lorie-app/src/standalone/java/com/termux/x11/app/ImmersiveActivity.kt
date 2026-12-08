@@ -103,14 +103,17 @@ class ImmersiveActivity : AppSystemActivity() {
             layoutIdCreator = { _ -> R.layout.immersive_menu },
             settingsCreator = { _ ->
                 UIPanelSettings(
-                    shape = QuadShapeOptions(width = 0.5f, height = 0.3f),
-                    display = DpDisplayOptions(width = 500f, height = 300f),
+                    shape = QuadShapeOptions(width = 0.5f, height = 0.55f),
+                    display = DpDisplayOptions(width = 500f, height = 550f),
                 )
             },
             panelSetupWithRootView = { rootView, _, _ ->
                 val roomSwitch = rootView.findViewById<CompoundButton>(R.id.passthrough_switch)
                 roomSwitch?.setOnCheckedChangeListener { _, checked -> showRoom(checked) }
                 rootView.findViewById<View>(R.id.room_row)?.setOnClickListener { roomSwitch?.toggle() }
+                rootView.findViewById<View>(R.id.settings_button)?.setOnClickListener { openPreferences() }
+                rootView.findViewById<View>(R.id.displays_button)?.setOnClickListener { openDisplays() }
+                rootView.findViewById<View>(R.id.keyboard_button)?.setOnClickListener { LorieApp.toggleKeyboard() }
                 rootView.findViewById<View>(R.id.controller_buttons_button)
                     ?.setOnClickListener { openControllerButtons() }
                 menuRows = rootView.findViewById(R.id.menu_rows)
@@ -253,7 +256,7 @@ class ImmersiveActivity : AppSystemActivity() {
             val desktopPosition = desktopFacing.t + desktopFacing.forward() * 1.5f
             desktop.setComponent(Transform(Pose(desktopPosition, desktopFacing.q)))
         }
-        val menuPosition = viewerFacing.t + viewerFacing.forward() * 1.0f + Vector3(0f, -0.5f, 0f)
+        val menuPosition = viewerFacing.t + viewerFacing.forward() * 1.0f + Vector3(0f, -0.35f, 0f)
         menu?.setComponent(Transform(Pose(menuPosition, viewerFacing.q)))
         val extraKeysPosition = viewerFacing.t + viewerFacing.forward() * 1.2f + Vector3(0f, -0.8f, 0f)
         extraKeys?.setComponent(Transform(Pose(extraKeysPosition, viewerFacing.q)))
@@ -297,6 +300,14 @@ class ImmersiveActivity : AppSystemActivity() {
             keyboard?.setComponent(Transform(Pose(keyboardPosition, viewerFacing.q)))
         }
         keyboard?.setComponent(Visible(keyboardVisible))
+    }
+
+    private fun openPreferences() {
+        openSettings(Intent().setClassName(this, "com.termux.x11.QxPreferencesActivity").setAction(Intent.ACTION_MAIN))
+    }
+
+    private fun openDisplays() {
+        openSettings(Intent().setClassName(this, "com.termux.x11.QxDisplaysActivity"))
     }
 
     private fun openControllerButtons() {

@@ -14,6 +14,21 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <TextView
+            android:id="@+id/settings_button"
+            style="@style/Qx.ImmersiveRow"
+            android:text="@string/immersive_settings" />
+
+        <TextView
+            android:id="@+id/displays_button"
+            style="@style/Qx.ImmersiveRow"
+            android:text="@string/immersive_displays" />
+
+        <TextView
+            android:id="@+id/keyboard_button"
+            style="@style/Qx.ImmersiveRow"
+            android:text="@string/immersive_keyboard" />
+
         <LinearLayout
             android:id="@+id/room_row"
             style="@style/Qx.ImmersiveRow"
