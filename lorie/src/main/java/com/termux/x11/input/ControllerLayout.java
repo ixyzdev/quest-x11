@@ -45,6 +45,8 @@ public final class ControllerLayout {
     }
 
     public static String defaultAction(String input) {
+        if (input.equals(XR + "A"))
+            return "click:right";
         return repeats(input) && input.startsWith(XR + "Right") ? STICK + ":" + input.substring(input.lastIndexOf(' ') + 1) : null;
     }
 
