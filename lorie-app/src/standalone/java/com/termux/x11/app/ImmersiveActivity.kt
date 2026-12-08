@@ -136,7 +136,7 @@ class ImmersiveActivity : AppSystemActivity() {
         showRoom(true)
         systemManager.tryFindSystem<LocomotionSystem>()?.enableLocomotion(false)
         systemManager.tryFindSystem<AvatarSystem>()?.apply {
-            setShowHands(false)
+            setShowHands(true)
             setShowControllers(false)
         }
         desktops[""] = createDesktop(R.id.desktop_panel)
