@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.CompoundButton
 import com.meta.spatial.core.Color4
@@ -306,8 +307,15 @@ class ImmersiveActivity : AppSystemActivity() {
         extraKeys?.setComponent(Transform(Pose(extraKeysPosition, viewerFacing.q)))
     }
 
+    override fun onVRReady() {
+        super.onVRReady()
+        applyRefreshRate()
+    }
+
     private fun applyRefreshRate() {
-        scene.setPreferredDisplayRate((application as LorieApp).sceneRefreshRate(this))
+        val requestedRate = (application as LorieApp).sceneRefreshRate(this)
+        val applied = scene.setPreferredDisplayRate(requestedRate)
+        Log.i("QuestX11Scene", "refresh rate $requestedRate requested, applied $applied, confirmed ${scene.getConfirmedFrameRate()}")
     }
 
     private fun showRoom(roomVisible: Boolean) {
