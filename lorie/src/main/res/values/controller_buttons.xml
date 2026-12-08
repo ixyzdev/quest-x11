@@ -118,10 +118,10 @@
         <item>nothing</item>
         <item>nothing</item>
         <item>nothing</item>
-        <item>nothing</item>
-        <item>nothing</item>
-        <item>nothing</item>
-        <item>nothing</item>
+        <item>Scroll up</item>
+        <item>Scroll down</item>
+        <item>Scroll left</item>
+        <item>Scroll right</item>
         <item>nothing</item>
     </string-array>
     <string-array name="controller_buttons_xr_input_default_subs">
@@ -134,10 +134,10 @@
         <item>quest-x11 does nothing with it</item>
         <item>quest-x11 does nothing with it</item>
         <item>quest-x11 does nothing with it</item>
-        <item>quest-x11 does nothing with it</item>
-        <item>quest-x11 does nothing with it</item>
-        <item>quest-x11 does nothing with it</item>
-        <item>quest-x11 does nothing with it</item>
+        <item>Scrolls the page under the pointer</item>
+        <item>Scrolls the page under the pointer</item>
+        <item>Scrolls the page under the pointer</item>
+        <item>Scrolls the page under the pointer</item>
         <item>quest-x11 does nothing with it</item>
     </string-array>
 
@@ -155,6 +155,10 @@
         <item>click:right</item>
         <item>click:middle</item>
         <item>click:left</item>
+        <item>scroll:up</item>
+        <item>scroll:down</item>
+        <item>scroll:left</item>
+        <item>scroll:right</item>
         <item>keys:alt+tab</item>
         <item>keys:super</item>
         <item>keys:esc</item>
@@ -173,6 +177,10 @@
         <item>app:open preferences</item>
     </string-array>
     <string-array name="controller_buttons_action_groups">
+        <item>@string/controller_buttons_group_mouse</item>
+        <item>@string/controller_buttons_group_mouse</item>
+        <item>@string/controller_buttons_group_mouse</item>
+        <item>@string/controller_buttons_group_mouse</item>
         <item>@string/controller_buttons_group_mouse</item>
         <item>@string/controller_buttons_group_mouse</item>
         <item>@string/controller_buttons_group_mouse</item>
@@ -197,6 +205,10 @@
         <item>Right click</item>
         <item>Middle click</item>
         <item>Left click</item>
+        <item>Scroll up</item>
+        <item>Scroll down</item>
+        <item>Scroll left</item>
+        <item>Scroll right</item>
         <item>Switch window</item>
         <item>Applications menu</item>
         <item>Escape</item>
@@ -218,6 +230,10 @@
         <item>At the cursor</item>
         <item>Paste selection, open in tab</item>
         <item>Same as the trigger</item>
+        <item>Mouse wheel, repeats while held</item>
+        <item>Mouse wheel, repeats while held</item>
+        <item>Mouse wheel, repeats while held</item>
+        <item>Mouse wheel, repeats while held</item>
         <item>Alt + Tab</item>
         <item>Super</item>
         <item>Esc</item>

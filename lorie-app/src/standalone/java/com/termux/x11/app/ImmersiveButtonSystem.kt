@@ -15,6 +15,7 @@ class ImmersiveButtonSystem(private val onButton: (String, Boolean) -> Unit) : S
         ButtonBits.ButtonThumbLL to "Left stick left",
         ButtonBits.ButtonThumbLR to "Left stick right",
         ButtonBits.ButtonThumbLClick to "Left stick press",
+        ButtonBits.ButtonSqueezeL to "Left grip",
     )
     private val rightButtons = mapOf(
         ButtonBits.ButtonA to "A",
@@ -24,6 +25,7 @@ class ImmersiveButtonSystem(private val onButton: (String, Boolean) -> Unit) : S
         ButtonBits.ButtonThumbRL to "Right stick left",
         ButtonBits.ButtonThumbRR to "Right stick right",
         ButtonBits.ButtonThumbRClick to "Right stick press",
+        ButtonBits.ButtonSqueezeR to "Right grip",
     )
 
     override fun execute() {
