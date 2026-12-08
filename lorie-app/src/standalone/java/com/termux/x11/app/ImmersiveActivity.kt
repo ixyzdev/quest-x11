@@ -21,16 +21,22 @@ import com.meta.spatial.toolkit.AppSystemActivity
 import com.meta.spatial.toolkit.AvatarSystem
 import com.meta.spatial.toolkit.DpDisplayOptions
 import com.meta.spatial.toolkit.Grabbable
+import com.meta.spatial.toolkit.Hittable
 import com.meta.spatial.toolkit.IntentPanelRegistration
 import com.meta.spatial.toolkit.LayoutXMLPanelRegistration
 import com.meta.spatial.toolkit.Material
+import com.meta.spatial.toolkit.MediaPanelRenderOptions
+import com.meta.spatial.toolkit.MediaPanelSettings
 import com.meta.spatial.toolkit.Mesh
 import com.meta.spatial.toolkit.MeshCollision
 import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelRegistration
+import com.meta.spatial.toolkit.PixelDisplayOptions
 import com.meta.spatial.toolkit.QuadShapeOptions
 import com.meta.spatial.toolkit.Transform
+import com.meta.spatial.toolkit.TransformParent
 import com.meta.spatial.toolkit.UIPanelSettings
+import com.meta.spatial.toolkit.VideoSurfacePanelRegistration
 import com.meta.spatial.toolkit.Visible
 import com.meta.spatial.vr.LocomotionSystem
 import com.meta.spatial.vr.VRFeature
@@ -44,6 +50,7 @@ import java.util.function.Consumer
 
 class ImmersiveActivity : AppSystemActivity() {
     private val desktops = linkedMapOf<String, Entity>()
+    private val desktopSurfaces = mutableMapOf<String, Entity>()
     private var menu: Entity? = null
     private var skybox: Entity? = null
     private var menuVisible = false
@@ -68,6 +75,9 @@ class ImmersiveActivity : AppSystemActivity() {
             if (activity.isFinishing && activity.componentName.className == TAGGED_DESKTOP) {
                 desktops.remove(LorieApp.tagOf(activity.intent))?.destroy()
             }
+            if (activity.isFinishing && activity.componentName.className in setOf(TAGGED_DESKTOP, MainActivity::class.java.name)) {
+                desktopSurfaces.remove(LorieApp.tagOf(activity.intent))?.destroy()
+            }
         }
 
         override fun onActivityStarted(activity: Activity) {}
@@ -86,6 +96,8 @@ class ImmersiveActivity : AppSystemActivity() {
         (application as LorieApp).sceneExtraKeysVisibility = Consumer { showExtraKeys(it) }
         (application as LorieApp).scenePreferencesChanged = Consumer { if (it == "displayRefreshRate") applyRefreshRate() }
         (application as LorieApp).sceneKeyboardToggle = Runnable { toggleKeyboard() }
+        (application as LorieApp).sceneSurfaceRequest =
+            LorieApp.SceneSurfaceRequest { tag, width, height -> showDesktopSurface(tag, width, height) }
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
         systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
             ControllerButtons.pressImmersive(applicationContext, button, down)
@@ -210,6 +222,7 @@ class ImmersiveActivity : AppSystemActivity() {
         (application as LorieApp).sceneExtraKeysVisibility = null
         (application as LorieApp).scenePreferencesChanged = null
         (application as LorieApp).sceneKeyboardToggle = null
+        (application as LorieApp).sceneSurfaceRequest = null
         application.unregisterActivityLifecycleCallbacks(panelLifecycle)
         super.onDestroy()
     }
@@ -241,13 +254,42 @@ class ImmersiveActivity : AppSystemActivity() {
     }
 
     private fun createDesktop(panelId: Int) = Entity.create(
-        listOf(
+        listOfNotNull(
             Panel(panelId),
             Transform(Pose(Vector3(0f, 1.3f, 1.5f))),
             Grabbable(),
-            IsdkPanelResize(resizeMode = ResizeMode.Relayout),
+            if ((application as LorieApp).directDesktopRendering(this)) null
+            else IsdkPanelResize(resizeMode = ResizeMode.Relayout),
         ),
     )
+
+    private fun showDesktopSurface(tag: String, width: Int, height: Int) {
+        desktopSurfaces.remove(tag)?.destroy()
+        val desktop = desktops[tag] ?: return
+        if (width <= 0 || height <= 0) return
+        val panelId = View.generateViewId()
+        registerPanel(
+            VideoSurfacePanelRegistration(
+                panelId,
+                surfaceConsumer = { _, surface -> LorieApp.showOnSceneSurface(tag, surface) },
+                settingsCreator = {
+                    MediaPanelSettings(
+                        shape = QuadShapeOptions(width = 1.6f, height = 0.96f),
+                        display = PixelDisplayOptions(width = width, height = height),
+                        rendering = MediaPanelRenderOptions(),
+                    )
+                },
+            ),
+        )
+        desktopSurfaces[tag] = Entity.create(
+            listOf(
+                Panel(panelId),
+                Hittable(MeshCollision.NoCollision),
+                Transform(Pose(Vector3(0f, 0f, -0.01f))),
+                TransformParent(desktop),
+            ),
+        )
+    }
 
     private fun placeInFrontOf(viewerPose: Pose) {
         val viewerFacing = viewerPose.removePitchAndRoll()

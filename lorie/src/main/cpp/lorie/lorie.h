@@ -339,6 +339,7 @@ struct Renderer {
     GLuint cursorTargetTexture(void* graphicBuffer);
     bool drawCursorImage(int w, int h);
     void updateCursor();
+    void drawCursorInPicture(float sourceLeft, float sourceTop, float sourceWidth, float sourceHeight);
     void computePan(float cursorX, float cursorY, float sourceWidth, float sourceHeight, float* left, float* top) const;
     bool cursorNeedsRedraw() const;
     void redrawLocked(bool* waitingForBuffers);

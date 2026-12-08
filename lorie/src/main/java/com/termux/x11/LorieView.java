@@ -343,6 +343,7 @@ public class LorieView extends FrameLayout implements InputStub {
     private final HoleSurfaceView pictureView = new HoleSurfaceView(getContext());
     private final HoleSurfaceView cursorView = new HoleSurfaceView(getContext());
     private final int[] cursorState = new int[6];
+    private Surface externalSurface;
     private final Choreographer.FrameCallback cursorPlacer = new Choreographer.FrameCallback() {
         @Override public void doFrame(long frameTimeNanos) {
             placeCursor();
@@ -354,7 +355,8 @@ public class LorieView extends FrameLayout implements InputStub {
         @Override public void surfaceCreated(@NonNull SurfaceHolder holder) {}
 
         @Override public void surfaceChanged(@NonNull SurfaceHolder holder, int f, int width, int height) {
-            activity.windowChanged(holder.getSurface());
+            if (externalSurface == null)
+                activity.windowChanged(holder.getSurface());
             width = getMeasuredWidth();
             height = getMeasuredHeight();
 
@@ -363,18 +365,21 @@ public class LorieView extends FrameLayout implements InputStub {
         }
 
         @Override public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
-            activity.windowChanged(null);
+            if (externalSurface == null)
+                activity.windowChanged(null);
         }
     };
     private final SurfaceHolder.Callback mCursorSurfaceCallback = new SurfaceHolder.Callback() {
         @Override public void surfaceCreated(@NonNull SurfaceHolder holder) {}
 
         @Override public void surfaceChanged(@NonNull SurfaceHolder holder, int f, int width, int height) {
-            activity.cursorWindowChanged(holder.getSurface());
+            if (externalSurface == null)
+                activity.cursorWindowChanged(holder.getSurface());
         }
 
         @Override public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
-            activity.cursorWindowChanged(null);
+            if (externalSurface == null)
+                activity.cursorWindowChanged(null);
         }
     };
 
@@ -424,11 +429,23 @@ public class LorieView extends FrameLayout implements InputStub {
 
     /** Hands the surface over to the X server that has missed it. */
     void sendSurface() {
+        if (externalSurface != null) {
+            activity.windowChanged(externalSurface);
+            activity.cursorWindowChanged(null);
+            updateViewport();
+            return;
+        }
+
         Surface surface = pictureView.getHolder().getSurface();
         Surface cursorSurface = cursorView.getHolder().getSurface();
         activity.windowChanged(surface != null && surface.isValid() ? surface : null);
         activity.cursorWindowChanged(cursorSurface != null && cursorSurface.isValid() ? cursorSurface : null);
         updateViewport();
+    }
+
+    public void setExternalSurface(Surface surface) {
+        externalSurface = surface;
+        sendSurface();
     }
 
     private void placeCursor() {
@@ -534,7 +551,8 @@ public class LorieView extends FrameLayout implements InputStub {
 
     private void sendWindowChange() {
         String name;
-        int framerate = (int) (getDisplay() != null ? getDisplay().getRefreshRate() : 30);
+        int framerate = externalSurface != null ? (int) activity.app.sceneRefreshRate(activity)
+                : (int) (getDisplay() != null ? getDisplay().getRefreshRate() : 30);
 
         if (getDisplay() == null || getDisplay().getDisplayId() == Display.DEFAULT_DISPLAY)
             name = "builtin";
@@ -645,6 +663,12 @@ public class LorieView extends FrameLayout implements InputStub {
         updateInputTransform();
         if (!dimensionsFrozen)
             sendWindowChange();
+    }
+
+    @Override
+    protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
+        super.onSizeChanged(width, height, oldWidth, oldHeight);
+        activity.updateSceneSurface();
     }
 
     @Override

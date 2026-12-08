@@ -121,6 +121,7 @@ public class MainActivity extends AppCompatActivity {
 
     public Prefs prefs;
     LorieApp app;
+    private int sceneSurfaceWidth, sceneSurfaceHeight;
 
     private boolean oldFullscreen = false, oldHideCutout = false;
     private OrientationEventListener orientationListener;
@@ -724,6 +725,22 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    void updateSceneSurface() {
+        if (!isScenePanel() || app.sceneSurfaceRequest == null || !prefs.directDesktopRendering.get())
+            return;
+
+        LorieView view = getLorieView();
+        boolean connected = view.connected();
+        int width = connected ? view.getWidth() : 0, height = connected ? view.getHeight() : 0;
+        if (width == sceneSurfaceWidth && height == sceneSurfaceHeight)
+            return;
+
+        sceneSurfaceWidth = width;
+        sceneSurfaceHeight = height;
+        view.setExternalSurface(null);
+        app.sceneSurfaceRequest.request(tag, width, height);
+    }
+
     void cursorWindowChanged(Surface surface) {
         if (service == null || serverStalled())
             return;
@@ -1316,6 +1333,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
             setTerminalToolbarView();
+            updateSceneSurface();
             findViewById(R.id.mouse_buttons).setVisibility(prefs.showMouseHelper.get() && "1".equals(prefs.touchMode.get()) && connected ? View.VISIBLE : View.GONE);
             findViewById(R.id.stub).setVisibility(connected?View.INVISIBLE:View.VISIBLE);
             findViewById(R.id.no_server_signal).setVisibility(View.GONE);

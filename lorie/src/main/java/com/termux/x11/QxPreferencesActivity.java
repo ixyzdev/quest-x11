@@ -227,6 +227,7 @@ public class QxPreferencesActivity extends AppCompatActivity {
         for (int index = 0; index < rates.length; index++)
             hertz[index] = rates[index] + " Hz";
         listPills(refreshRate, "displayRefreshRate", hertz);
+        switchRow(refreshRate, "directDesktopRendering");
 
         LinearLayout idle = panel(R.string.lorie_pref_screenIdleTimeout);
         long systemTimeout = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, 0);
