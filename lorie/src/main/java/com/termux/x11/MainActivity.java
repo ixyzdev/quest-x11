@@ -726,6 +726,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void updateSceneSurface() {
+        Log.d("MainActivity", "Scene surface check: scene panel " + isScenePanel() + ", request " + (app.sceneSurfaceRequest != null) + ", enabled " + prefs.directDesktopRendering.get());
         if (!isScenePanel() || app.sceneSurfaceRequest == null || !prefs.directDesktopRendering.get())
             return;
 
