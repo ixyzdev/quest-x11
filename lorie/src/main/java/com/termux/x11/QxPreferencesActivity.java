@@ -220,6 +220,13 @@ public class QxPreferencesActivity extends AppCompatActivity {
                 () -> put("displayFilteringMode", smooth ? "nearest" : "bilinear"));
         switchRow(screen, "PIP");
 
+        LinearLayout refreshRate = panel(R.string.lorie_pref_displayRefreshRate);
+        String[] rates = prefs.displayRefreshRate.getValues();
+        String[] hertz = new String[rates.length];
+        for (int index = 0; index < rates.length; index++)
+            hertz[index] = rates[index] + " Hz";
+        listPills(refreshRate, "displayRefreshRate", hertz);
+
         LinearLayout idle = panel(R.string.lorie_pref_screenIdleTimeout);
         long systemTimeout = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, 0);
         String[] labels = prefs.screenIdleTimeout.getEntries();

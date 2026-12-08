@@ -78,6 +78,7 @@ class ImmersiveActivity : AppSystemActivity() {
         application.registerActivityLifecycleCallbacks(panelLifecycle)
         (application as LorieApp).sceneWindowOpener = Consumer { openWindow(it) }
         (application as LorieApp).sceneExtraKeysVisibility = Consumer { showExtraKeys(it) }
+        (application as LorieApp).scenePreferencesChanged = Consumer { if (it == "displayRefreshRate") applyRefreshRate() }
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
         systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
             ControllerButtons.pressImmersive(applicationContext, button, down)
@@ -123,6 +124,7 @@ class ImmersiveActivity : AppSystemActivity() {
     override fun onSceneReady() {
         super.onSceneReady()
         scene.setReferenceSpace(ReferenceSpace.LOCAL_FLOOR)
+        applyRefreshRate()
         skybox = Entity.create(
             listOf(
                 Mesh(Uri.parse("mesh://skybox"), MeshCollision.NoCollision),
@@ -171,6 +173,7 @@ class ImmersiveActivity : AppSystemActivity() {
     override fun onDestroy() {
         (application as LorieApp).sceneWindowOpener = null
         (application as LorieApp).sceneExtraKeysVisibility = null
+        (application as LorieApp).scenePreferencesChanged = null
         application.unregisterActivityLifecycleCallbacks(panelLifecycle)
         super.onDestroy()
     }
@@ -222,6 +225,11 @@ class ImmersiveActivity : AppSystemActivity() {
         menu?.setComponent(Transform(Pose(menuPosition, viewerFacing.q)))
         val extraKeysPosition = viewerFacing.t + viewerFacing.forward() * 1.2f + Vector3(0f, -0.8f, 0f)
         extraKeys?.setComponent(Transform(Pose(extraKeysPosition, viewerFacing.q)))
+    }
+
+    private fun applyRefreshRate() {
+        val rate = (application as LorieApp).getPrefs(this).displayRefreshRate.get().toFloat()
+        scene.setPreferredDisplayRate(rate)
     }
 
     private fun showRoom(roomVisible: Boolean) {
