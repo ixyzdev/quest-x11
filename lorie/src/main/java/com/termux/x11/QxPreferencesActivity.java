@@ -295,6 +295,8 @@ public class QxPreferencesActivity extends AppCompatActivity {
         }
         if (prefs.gripScroll.get())
             intPills(panel(R.string.lorie_pref_gripScrollSpeed), "gripScrollSpeed", GRIP_SCROLL_SPEEDS, new String[] {"1×", "2×", "3×", "4×"});
+        String[] rayDescriptions = {getString(R.string.qx_pref_ray_always), getString(R.string.qx_pref_ray_meta)};
+        cards(panel(R.string.lorie_pref_controllerRay), "controllerRay", prefs.controllerRay.getValues(), prefs.controllerRay.getEntries(), rayDescriptions);
     }
 
     private void renderKeyboard() {

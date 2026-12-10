@@ -163,6 +163,10 @@ public class LorieApp extends Application {
         return Float.parseFloat(getPrefs(ctx).displayRefreshRate.get());
     }
 
+    public boolean alwaysShowControllerRay(Context ctx) {
+        return "always".equals(getPrefs(ctx).controllerRay.get());
+    }
+
     public boolean directDesktopRendering(Context ctx) {
         return getPrefs(ctx).directDesktopRendering.get();
     }

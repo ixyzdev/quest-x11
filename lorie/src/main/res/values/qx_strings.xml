@@ -58,6 +58,8 @@
     <string name="qx_pref_smooth_scaling_summary">Softer edges when the desktop is resized</string>
     <string name="qx_pref_pointer_mode">How the pointer works</string>
     <string name="qx_pref_quest">Recommended on Quest</string>
+    <string name="qx_pref_ray_always">A thin ray from each held controller at all times. It stops at the panel it points at.</string>
+    <string name="qx_pref_ray_meta">Shows only over a panel, with the cursor ring and the press color.</string>
     <string name="qx_pref_pointer_speed">Pointer speed</string>
     <string name="qx_pref_bar">Extra keys bar</string>
     <string name="qx_pref_bar_visible">Show the bar now</string>
