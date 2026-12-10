@@ -9,6 +9,9 @@
     <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="false" />
     <uses-permission android:name="com.oculus.permission.HAND_TRACKING" />
     <application>
+        <meta-data
+            android:name="com.oculus.supportedDevices"
+            android:value="quest2|questpro|quest3|quest3s" />
         <activity
             android:name="com.termux.x11.MainActivity"
             android:allowEmbedded="true" />
