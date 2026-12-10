@@ -15,4 +15,8 @@ class ViewerReadySystem(private val onViewerReady: (Pose) -> Unit) : SystemBase(
         viewerFound = true
         onViewerReady(viewerPose)
     }
+
+    fun placeAgain() {
+        viewerFound = false
+    }
 }
