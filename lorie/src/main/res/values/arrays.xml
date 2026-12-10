@@ -12,6 +12,14 @@
         <item>3</item>
         <item>4</item>
     </string-array>
+    <string-array name="controllerRayEntries">
+        <item>Always visible</item>
+        <item>Meta</item>
+    </string-array>
+    <string-array name="controllerRayValues">
+        <item>always</item>
+        <item>meta</item>
+    </string-array>
     <string-array name="screenIdleTimeoutEntries">
         <item>Never (keep screen on)</item>
         <item>1 minute</item>

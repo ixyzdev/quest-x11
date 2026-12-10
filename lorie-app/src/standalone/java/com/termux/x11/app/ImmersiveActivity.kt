@@ -95,14 +95,20 @@ class ImmersiveActivity : AppSystemActivity() {
         application.registerActivityLifecycleCallbacks(panelLifecycle)
         (application as LorieApp).sceneWindowOpener = Consumer { openWindow(it) }
         (application as LorieApp).sceneExtraKeysVisibility = Consumer { showExtraKeys(it) }
-        (application as LorieApp).scenePreferencesChanged = Consumer { if (it == "displayRefreshRate") applyRefreshRate() }
+        val controllerRay = ControllerRaySystem((application as LorieApp).alwaysShowControllerRay(this))
+        (application as LorieApp).scenePreferencesChanged = Consumer {
+            when (it) {
+                "displayRefreshRate" -> applyRefreshRate()
+                "controllerRay" -> controllerRay.enabled = (application as LorieApp).alwaysShowControllerRay(this)
+            }
+        }
         (application as LorieApp).sceneKeyboardToggle = Runnable { toggleKeyboard() }
         (application as LorieApp).sceneSurfaceRequest =
             LorieApp.SceneSurfaceRequest { tag, width, height -> showDesktopSurface(tag, width, height) }
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
         systemManager.registerSystem(SceneFrameSystem())
         systemManager.registerSystem(HandVisibilitySystem())
-        systemManager.registerSystem(ControllerRaySystem())
+        systemManager.registerSystem(controllerRay)
         systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
             ControllerButtons.pressImmersive(applicationContext, button, down)
         })
