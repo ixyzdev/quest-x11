@@ -17,6 +17,7 @@ import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.isdk.IsdkPanelResize
 import com.meta.spatial.isdk.ResizeMode
+import com.meta.spatial.runtime.LayerConfig
 import com.meta.spatial.runtime.ReferenceSpace
 import com.meta.spatial.toolkit.AppSystemActivity
 import com.meta.spatial.toolkit.AvatarSystem
@@ -32,6 +33,7 @@ import com.meta.spatial.toolkit.Mesh
 import com.meta.spatial.toolkit.MeshCollision
 import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelRegistration
+import com.meta.spatial.toolkit.PanelSettings
 import com.meta.spatial.toolkit.PixelDisplayOptions
 import com.meta.spatial.toolkit.QuadShapeOptions
 import com.meta.spatial.toolkit.Transform
@@ -55,6 +57,8 @@ class ImmersiveActivity : AppSystemActivity() {
     private var menu: Entity? = null
     private var skybox: Entity? = null
     private var menuVisible = false
+    private val viewerReady = ViewerReadySystem(::placeInFrontOf)
+    private var placedWhileWorn = false
     private var menuRows: View? = null
     private var shutDownConfirmation: View? = null
     private var extraKeys: Entity? = null
@@ -124,10 +128,15 @@ class ImmersiveActivity : AppSystemActivity() {
             R.id.menu_panel,
             layoutIdCreator = { _ -> R.layout.immersive_menu },
             settingsCreator = { _ ->
-                UIPanelSettings(
+                val menuSettings = UIPanelSettings(
                     shape = QuadShapeOptions(width = 0.5f, height = 0.63f),
                     display = DpDisplayOptions(width = 500f, height = 630f),
                 )
+                object : PanelSettings {
+                    override fun toPanelConfigOptions() = menuSettings.toPanelConfigOptions().apply {
+                        layerConfig = (layerConfig ?: LayerConfig()).apply { zIndex = MENU_Z_INDEX }
+                    }
+                }
             },
             panelSetupWithRootView = { rootView, _, _ ->
                 val roomSwitch = rootView.findViewById<CompoundButton>(R.id.passthrough_switch)
@@ -215,7 +224,7 @@ class ImmersiveActivity : AppSystemActivity() {
                 Visible(false),
             ),
         )
-        systemManager.registerSystem(ViewerReadySystem(::placeInFrontOf))
+        systemManager.registerSystem(viewerReady)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -265,8 +274,9 @@ class ImmersiveActivity : AppSystemActivity() {
             Panel(panelId),
             Transform(Pose(Vector3(0f, 1.3f, 1.5f))),
             Grabbable(),
-            if ((application as LorieApp).directDesktopRendering(this)) null
-            else IsdkPanelResize(resizeMode = ResizeMode.Relayout),
+            IsdkPanelResize(
+                resizeMode = if ((application as LorieApp).directDesktopRendering(this)) ResizeMode.Simple else ResizeMode.Relayout,
+            ),
         ),
     )
 
@@ -306,10 +316,22 @@ class ImmersiveActivity : AppSystemActivity() {
             val desktopPosition = desktopFacing.t + desktopFacing.forward() * 1.5f
             desktop.setComponent(Transform(Pose(desktopPosition, desktopFacing.q)))
         }
-        val menuPosition = viewerFacing.t + viewerFacing.forward() * 1.0f + Vector3(0f, -0.35f, 0f)
-        menu?.setComponent(Transform(Pose(menuPosition, viewerFacing.q)))
         val extraKeysPosition = viewerFacing.t + viewerFacing.forward() * 1.2f + Vector3(0f, -0.8f, 0f)
         extraKeys?.setComponent(Transform(Pose(extraKeysPosition, viewerFacing.q)))
+    }
+
+    override fun onHMDMounted() {
+        super.onHMDMounted()
+        Log.i("QuestX11Scene", "headset worn, placed while worn $placedWhileWorn")
+        if (placedWhileWorn) return
+        placedWhileWorn = true
+        viewerReady.placeAgain()
+    }
+
+    override fun onRecenter(isUserInitiated: Boolean) {
+        super.onRecenter(isUserInitiated)
+        Log.i("QuestX11Scene", "recentered, user initiated $isUserInitiated")
+        viewerReady.placeAgain()
     }
 
     override fun onVRReady() {
@@ -331,6 +353,11 @@ class ImmersiveActivity : AppSystemActivity() {
 
     private fun toggleMenu() {
         menuVisible = !menuVisible
+        if (menuVisible) {
+            val viewerFacing = scene.getViewerPose().removePitchAndRoll()
+            val menuPosition = viewerFacing.t + viewerFacing.forward() * 0.7f + Vector3(0f, -0.15f, 0f)
+            menu?.setComponent(Transform(Pose(menuPosition, viewerFacing.q)))
+        }
         menu?.setComponent(Visible(menuVisible))
         runOnUiThread { confirmShutDown(false) }
     }
@@ -396,11 +423,12 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
         val viewerFacing = scene.getViewerPose().removePitchAndRoll()
-        val settingsPosition = viewerFacing.t + viewerFacing.forward() * 1.1f
+        val settingsFacing = Pose(viewerFacing.t, viewerFacing.q * Quaternion(0f, SETTINGS_YAW, 0f))
+        val settingsPosition = settingsFacing.t + settingsFacing.forward() * 1.1f
         settingsPanel = Entity.create(
             listOf(
                 Panel(panelId),
-                Transform(Pose(settingsPosition, viewerFacing.q)),
+                Transform(Pose(settingsPosition, settingsFacing.q)),
                 Grabbable(),
             ),
         )
@@ -416,5 +444,7 @@ class ImmersiveActivity : AppSystemActivity() {
 
     private companion object {
         const val TAGGED_DESKTOP = "com.termux.x11.MainActivity\$MainActivityTagged"
+        const val MENU_Z_INDEX = 100
+        const val SETTINGS_YAW = 40f
     }
 }
