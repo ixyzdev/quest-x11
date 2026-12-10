@@ -100,6 +100,7 @@ class ImmersiveActivity : AppSystemActivity() {
             LorieApp.SceneSurfaceRequest { tag, width, height -> showDesktopSurface(tag, width, height) }
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
         systemManager.registerSystem(SceneFrameSystem())
+        systemManager.registerSystem(HandVisibilitySystem())
         systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
             ControllerButtons.pressImmersive(applicationContext, button, down)
         })
@@ -177,10 +178,7 @@ class ImmersiveActivity : AppSystemActivity() {
         )
         showRoom(true)
         systemManager.tryFindSystem<LocomotionSystem>()?.enableLocomotion(false)
-        systemManager.tryFindSystem<AvatarSystem>()?.apply {
-            setShowHands(true)
-            setShowControllers(false)
-        }
+        systemManager.tryFindSystem<AvatarSystem>()?.setShowControllers(false)
         desktops[""] = createDesktop(R.id.desktop_panel)
         for (tag in (application as LorieApp).displayTags + LorieApp.tagOf(intent) - "") {
             desktops[tag] = createDesktop(registerDesktopPanel(tag))
