@@ -102,6 +102,7 @@ class ImmersiveActivity : AppSystemActivity() {
         systemManager.registerSystem(MenuButtonSystem(::toggleMenu))
         systemManager.registerSystem(SceneFrameSystem())
         systemManager.registerSystem(HandVisibilitySystem())
+        systemManager.registerSystem(ControllerRaySystem())
         systemManager.registerSystem(ImmersiveButtonSystem { button, down ->
             ControllerButtons.pressImmersive(applicationContext, button, down)
         })
